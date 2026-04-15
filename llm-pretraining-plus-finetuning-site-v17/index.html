@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>大模型的预训练｜安先生带您速通大模型面试经验及核心技术栈</title>
+<style>
+    :root{
+      --bg:#141414;--panel:#1c1c1f;--panel2:#222327;--text:#f3f4f6;--muted:#a1a1aa;--line:#31343a;--accent:#8b8cf8;--accent2:#b6b7ff;--code:#111214;--chip:#272932;
+      --sidebar:250px;--content:900px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font:14px/1.75 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;scroll-behavior:smooth}
+    a{color:#c5c7ff;text-decoration:none}
+    img{max-width:100%;display:block}
+    .shell{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);min-height:100vh}
+    .sidebar{position:sticky;top:0;height:100vh;overflow:auto;background:#101114;border-right:1px solid var(--line);padding:18px 14px 28px}
+    .brand{font-size:14px;font-weight:700;line-height:1.45;margin:2px 0 4px}
+    .sub{font-size:11.5px;color:var(--muted);line-height:1.55;margin-bottom:16px}
+    .nav-group{margin-top:12px}
+    .nav-title{font-size:11px;color:#c7c9d1;text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px 8px}
+    .nav a{display:block;padding:8px 10px;border-radius:10px;color:#e5e7eb;margin:2px 0;border:1px solid transparent}
+    .nav a:hover{background:#1a1b20;border-color:#2c2e36}
+    .nav a.active{background:linear-gradient(180deg,#26283a,#1c1e2a);border-color:#3d4160;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+    .nav small{display:block;color:var(--muted);font-size:11px;line-height:1.4;margin-top:2px}
+    .main{min-width:0}
+    .topbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(8px);background:rgba(20,20,20,.78);border-bottom:1px solid var(--line)}
+    .topinner{max-width:var(--content);margin:0 auto;padding:14px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+    .topmeta{min-width:0}
+    .eyebrow{font-size:11px;color:var(--accent2);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px}
+    .title{font-size:24px;line-height:1.25;margin:0;font-weight:800}
+    .desc{font-size:12px;color:var(--muted);margin-top:5px}
+    .mode-switch{display:flex;gap:8px;flex-wrap:wrap}
+    .mode-switch button{background:#20222a;border:1px solid #373a45;color:#f3f4f6;border-radius:999px;padding:9px 14px;font-size:12px;cursor:pointer}
+    .mode-switch button.active{background:linear-gradient(180deg,#8b8cf8,#6f74ff);border-color:#8b8cf8;color:#0f1020;font-weight:700}
+    .content{max-width:var(--content);margin:0 auto;padding:30px 28px 80px}
+    .hero{background:linear-gradient(180deg,#1b1c22,#16171b);border:1px solid var(--line);border-radius:20px;padding:22px 22px 18px;margin-bottom:22px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+    .hero p{margin:10px 0;color:#d7d9de}
+    .section{display:none}
+    .section.active{display:block}
+    .section-head{margin:0 0 18px}
+    .section-head h2{font-size:28px;line-height:1.22;margin:0 0 8px}
+    .section-head p{margin:0;color:var(--muted)}
+    .tabs{display:flex;gap:10px;margin:18px 0 18px}
+    .tabs button{background:var(--chip);border:1px solid #363843;color:var(--text);border-radius:10px;padding:9px 14px;font-size:12px;cursor:pointer}
+    .tabs button.active{background:linear-gradient(180deg,#8b8cf8,#6f74ff);border-color:#8b8cf8;color:#0f1020;font-weight:700}
+    .pane{display:none}
+    .pane.active{display:block}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin:0 0 18px}
+    .card p{margin:0 0 14px;color:#ececf1}
+    .card p:last-child{margin-bottom:0}
+    .card h3{font-size:18px;margin:0 0 14px}
+    .card h4{font-size:15px;margin:18px 0 10px;color:#f5f5ff}
+    .figure{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px;margin:16px 0 20px}
+    .figure img{width:100%;height:auto;border-radius:10px;background:white;object-fit:contain;max-height:420px;margin:auto}
+    .figure.small img{max-height:300px}
+    .caption{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
+    .formula{overflow-x:auto;background:#17181c;border:1px solid #2e3138;border-radius:14px;padding:14px 16px;margin:14px 0 18px}.formula mjx-container{margin:0.4rem auto !important}.formula p{margin-top:10px}
+    .formula p{margin:0;color:#d9dbe2;font-size:12px}
+    .codeblock{position:relative;background:var(--code);border:1px solid #2f333b;border-radius:16px;margin:16px 0 18px;overflow:hidden}
+    .codehead{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #272a31;background:#17181c}
+    .lang{font-size:11px;color:#c7cad4;text-transform:uppercase;letter-spacing:.08em}
+    .copy-btn{background:#242731;border:1px solid #393d4a;color:#f4f4f5;border-radius:8px;padding:6px 10px;font-size:11px;cursor:pointer}
+    pre{margin:0;padding:14px 16px 16px;overflow:auto;font:12.5px/1.7 "SFMono-Regular",Consolas,"Liberation Mono",Menlo,Monaco,monospace;color:#e6edf3}
+    .qa-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+    .qa-toolbar p{margin:0;color:var(--muted);font-size:12px}
+    .qa-toolbar button{background:#20222a;border:1px solid #373a45;color:#f3f4f6;border-radius:10px;padding:8px 12px;font-size:12px;cursor:pointer}
+    details.qa{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0 18px;margin:0 0 12px;overflow:hidden}
+    details.qa[open]{background:#1d1f24}
+    details.qa summary{cursor:pointer;list-style:none;padding:16px 0;font-weight:700}
+    details.qa summary::-webkit-details-marker{display:none}
+    .answer{padding:0 0 18px;color:#eaecf1}
+    .answer p{margin:0 0 12px}
+    .answer p:last-child{margin-bottom:0}
+    table.compare{width:100%;border-collapse:collapse;margin:14px 0 6px;background:#17181c;border:1px solid #2e3138;border-radius:16px;overflow:hidden;display:block}
+    table.compare thead, table.compare tbody{display:table;width:100%;table-layout:fixed}
+    table.compare th, table.compare td{padding:12px 10px;border-bottom:1px solid #2e3138;vertical-align:top;text-align:left;font-size:13px}
+    table.compare th{color:#f5f5ff;background:#1e2026}
+    .footer{color:var(--muted);font-size:12px;padding-top:10px}
+
+    .memo-summary{display:none;background:linear-gradient(180deg,#18191e,#14151a);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:0 0 22px}
+    .memo-summary.ready{display:block}
+    .memo-summary-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+    .memo-summary-head h3{margin:0;font-size:16px}
+    .memo-summary-head p{margin:0;color:var(--muted);font-size:12px}
+    .memo-summary-list{display:grid;gap:10px}
+    .memo-summary-item{background:#17181c;border:1px solid #2d3038;border-radius:14px;padding:12px 14px}
+    .memo-summary-item button{all:unset;cursor:pointer;color:#eef0f5;font-weight:700;display:block;margin-bottom:6px}
+    .memo-summary-item button:hover{color:#c8ccff}
+    .memo-summary-item .preview{color:#cfd3dc;font-size:12px;line-height:1.7;white-space:pre-wrap}
+    .memo-empty{color:var(--muted);font-size:12px;padding:10px 2px}
+    .memo-card{display:none;background:#18191d;border:1px solid var(--line);border-radius:18px;padding:18px;margin:20px 0 0}
+    .memo-card.pane.active{display:block}
+    .memo-card h3{margin:0 0 6px;font-size:17px}
+    .memo-card p{margin:0 0 12px;color:var(--muted);font-size:12px}
+    .memo-textarea{width:100%;min-height:140px;resize:vertical;background:#12141a;border:1px solid #31343c;color:var(--text);border-radius:14px;padding:12px 14px;font:13px/1.7 Inter,ui-sans-serif,system-ui,sans-serif;outline:none}
+    .memo-textarea:focus{border-color:#6f74ff;box-shadow:0 0 0 3px rgba(111,116,255,.15)}
+    .memo-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+    .memo-meta{font-size:12px;color:var(--muted)}
+
+    
+    .score-wrap.single{grid-template-columns:1fr;max-width:260px}
+    .score-chip.large .v{font-size:44px;line-height:1.1}
+    input[type="file"]{max-width:100%;color:var(--muted);font:12px/1.4 Inter,ui-sans-serif,system-ui,sans-serif}
+    .resume-detail-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 14px}
+    .resume-detail-area{display:grid;gap:14px}
+    details.resume-detail{background:#17181c;border:1px solid #2e3138;border-radius:16px;padding:0 16px}
+    details.resume-detail summary{cursor:pointer;list-style:none;padding:15px 0;font-weight:700}
+    details.resume-detail summary::-webkit-details-marker{display:none}
+    details.resume-detail ul{margin:0 0 16px 18px;color:#ececf1}
+    details.resume-detail li{margin:0 0 10px}
+    
+@media (max-width: 980px){
+      .shell{grid-template-columns:1fr}
+      .sidebar{position:relative;height:auto;border-right:none;border-bottom:1px solid var(--line)}
+      .topinner,.content{padding-left:18px;padding-right:18px}
+      .title{font-size:22px}
+      .section-head h2{font-size:24px}
+      .figure img{max-height:none}
+    }
+  
+
+    .formula{overflow-x:auto;background:#17181c;border:1px solid #2e3138;border-radius:14px;padding:16px 18px;margin:14px 0 18px}
+        .codeblock{background:#0f1117;border:1px solid #2b2f3a}
+    .codehead{background:#151822;border-bottom:1px solid #2b2f3a}
+    .codeblock pre{background:transparent;color:#e6edf3}
+    .chapter-tag{display:inline-block;font-size:11px;color:#c7c9d1;border:1px solid #30343d;background:#181a20;border-radius:999px;padding:4px 10px;margin-bottom:10px}
+
+    pre code, code[class*="language-"], pre[class*="language-"]{
+      font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,Monaco,monospace !important;
+      font-variant-ligatures:none;
+      font-size:12.5px !important;
+      line-height:1.7 !important;
+      font-weight:400 !important;
+      text-rendering:optimizeLegibility;
+    }
+    .token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8b949e !important}
+    .token.keyword{color:#ff7b72 !important}
+    .token.function{color:#d2a8ff !important}
+    .token.string{color:#a5d6ff !important}
+    .token.number,.token.boolean{color:#79c0ff !important}
+    .token.operator,.token.punctuation{color:#c9d1d9 !important}
+    .token.class-name,.token.builtin{color:#ffa657 !important}
+
+
+    .resume-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-top:18px}
+    .form-card,.output-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .field{display:flex;flex-direction:column;gap:7px}
+    .field label{font-size:12px;color:#cfd3dc;font-weight:600}
+    .field input,.field textarea,.field select{width:100%;background:#14161b;border:1px solid #30333c;color:var(--text);border-radius:12px;padding:11px 12px;font:13px/1.6 Inter, ui-sans-serif, system-ui, sans-serif;outline:none}
+    .field textarea{min-height:120px;resize:vertical}
+    .field input:focus,.field textarea:focus,.field select:focus{border-color:#6f74ff;box-shadow:0 0 0 3px rgba(111,116,255,.15)}
+    .full{grid-column:1 / -1}
+    .inline-note{font-size:12px;color:var(--muted);margin-top:6px}
+    .action-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+    .primary-btn,.secondary-btn{border-radius:12px;padding:10px 14px;font-size:12px;cursor:pointer;border:1px solid #373a45}
+    .primary-btn{background:linear-gradient(180deg,#8b8cf8,#6f74ff);border-color:#8b8cf8;color:#0f1020;font-weight:700}
+    .secondary-btn{background:#20222a;color:#f3f4f6}
+    .status{font-size:12px;color:var(--muted)}
+    .score-wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+    .score-chip{background:#17181c;border:1px solid #2e3138;border-radius:14px;padding:14px}
+    .score-chip .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+    .score-chip .v{font-size:24px;font-weight:800;margin-top:6px}
+    .rubric-table{width:100%;border-collapse:collapse;margin-top:10px}
+    .rubric-table th,.rubric-table td{padding:10px 8px;border-bottom:1px solid #2d3038;vertical-align:top;text-align:left;font-size:12.5px}
+    .rubric-table th{color:#f2f4fb;font-weight:700}
+    .list-block{background:#17181c;border:1px solid #2e3138;border-radius:14px;padding:14px 16px;margin:12px 0}
+    .list-block h4{margin:0 0 10px;font-size:14px}
+    .list-block ul{margin:0;padding-left:18px;color:#ececf1}
+    .list-block li{margin:7px 0}
+    .mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,Monaco,monospace}
+    .prompt-box{background:#111318;border:1px solid #2a2f38;border-radius:14px;padding:14px;white-space:pre-wrap;font:12px/1.65 "SFMono-Regular",Consolas,"Liberation Mono",Menlo,Monaco,monospace;color:#dde3ea;max-height:320px;overflow:auto}
+    @media (max-width: 980px){.resume-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.score-wrap{grid-template-columns:1fr}}
+
+
+    .memo-modal{position:fixed;inset:0;background:rgba(4,6,10,.62);display:none;align-items:flex-start;justify-content:center;padding:72px 24px 24px;z-index:1200}
+    .memo-modal.open{display:flex}
+    .memo-modal-panel{width:min(920px,100%);max-height:calc(100vh - 96px);overflow:auto;background:#14161c;border:1px solid #30343d;border-radius:22px;box-shadow:0 24px 80px rgba(0,0,0,.45)}
+    .memo-modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid #2f323a;position:sticky;top:0;background:#14161c;z-index:2}
+    .memo-modal-head h3{margin:0;font-size:18px}
+    .memo-modal-close{background:#20222a;border:1px solid #373a45;color:#f3f4f6;border-radius:12px;padding:8px 12px;font-size:12px;cursor:pointer}
+    .memo-summary.floating{margin:0;border:none;background:transparent;padding:18px 20px}
+    .memo-summary.floating .memo-summary-head{margin-bottom:12px}
+    .memo-summary.floating .memo-summary-head p{max-width:640px}
+    .memo-tab-btn{display:inline-flex;align-items:center;gap:6px}
+    .memo-card.pane{margin:0}
+    .memo-card.pane.active{display:block}
+    .memo-card.pane:not(.active){display:none}
+
+</style>
+
+<link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet"/><script>window.MathJax={tex:{inlineMath:[['$','$'],['\(','\)']],displayMath:[['$$','$$'],['\[','\]']]},svg:{fontCache:'global'}};</script><script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script><script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script><script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs" type="module"></script></head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+<div class="brand">安先生带您速通大模型面试经验及核心技术栈</div>
+<div class="sub">声明：本网站由美国西北大学 Robert R. McCormick School of Engineering and Applied Science 毕业生 Haoan Z. 同学开发与部署，现在为测试阶段，并未真正上线。</div>
+<div class="nav-group">
+<div class="nav-title">功能模块</div><nav class="nav"><a class="active" data-target="sec-14" href="#sec-14">专属于你的简历评分专家<small>填写公司、岗位、JD 与简历，生成严格评分、风险项与修改建议</small></a></nav><div class="nav-title" style="margin-top:14px;">本章目录</div>
+<nav class="nav" id="nav"><a data-target="sec-0" href="#sec-0">第一章导言<small>为什么预训练是大模型能力底座，以及本章该按什么顺序读</small></a>
+<a data-target="sec-1" href="#sec-1">1. Transformer 预训练架构<small>结构总览、三条预训练路线、基础目标函数</small></a>
+<a data-target="sec-2" href="#sec-2">2. 编码器部分<small>双向表征、注意力、多头机制、BERT 路线</small></a>
+<a data-target="sec-3" href="#sec-3">3. 解码器部分<small>自回归生成、因果掩码、decoder-only 主流逻辑</small></a>
+<a data-target="sec-4" href="#sec-4">4. MoE（专家混合模型）<small>稀疏激活、路由、容量与工程代价</small></a>
+<a data-target="sec-5" href="#sec-5">5. 不同大模型的预训练架构<small>BERT、T5、GPT、Llama、BLOOM、Mixtral 对比</small></a>
+<div class="nav-title" style="margin-top:14px;">第二章</div><a data-target="sec-5a" href="#sec-5a">第二章导言<small>为什么大模型时代需要 PEFT，以及这一章的技术主线</small></a>
+<a data-target="sec-6" href="#sec-6">1. 全参数微调（Full Fine-tuning）<small>为什么大模型时代需要 PEFT，Full FT 与 PEFT 的根本差别</small></a>
+<a data-target="sec-7" href="#sec-7">2. LoRA<small>低秩权重增量、核心公式、代码与高频面经</small></a>
+<a data-target="sec-8" href="#sec-8">3. QLoRA<small>4-bit 量化基座 + LoRA，NF4、Double Quant、Paged Optimizer</small></a>
+<a data-target="sec-9" href="#sec-9">4. Adapter Tuning<small>瓶颈模块、残差注入、任务隔离与部署代价</small></a>
+<a data-target="sec-10" href="#sec-10">5. Prefix-Tuning<small>Virtual Prefix、Key/Value 前缀、生成任务适配</small></a>
+<a data-target="sec-11" href="#sec-11">6. Prompt Tuning<small>Soft Prompt、离散 Prompt 与连续提示的区别</small></a>
+<a data-target="sec-12" href="#sec-12">7. P-Tuning v2<small>Deep Prompt Tuning、跨规模与跨任务普适性</small></a>
+<a data-target="sec-13" href="#sec-13">8. IA³<small>激活缩放、极轻量 PEFT 路线</small></a>
+</nav>
+</div>
+</aside>
+<main class="main">
+<div class="topbar">
+<div class="topinner">
+<div class="topmeta">
+<div class="eyebrow">章节集</div>
+<h1 class="title">大模型的预训练 + Fine-tuning 技术</h1>
+<div class="desc">左侧新增“专属于你的简历评分专家”模块，可先做简历诊断，再进入两章知识梳理。正文区只显示当前条目内容；公式继续用代码渲染，代码块采用标准 monospace 字体、彩色高亮与一键复制。</div>
+</div>
+<div class="mode-switch" id="globalMode">
+<button class="active" data-mode="concept">概念速通</button>
+<button data-mode="interview">面经速通</button>
+</div>
+</div>
+</div>
+<div class="content"><div class="memo-summary" id="memo-summary"><div class="memo-summary-head"><div><h3>备忘录总览</h3><p>这里会汇总你在各个小节里留下的个人笔记。点击条目可直接跳回对应小节继续看。</p></div><button class="secondary-btn" id="clear-all-memos">清空全部备忘录</button></div><div class="memo-summary-list" id="memo-summary-list"><div class="memo-empty">你还没有记录任何备忘录。</div></div></div><section class="section active" id="sec-14"><div class="section-head"><div class="chapter-tag">功能模块</div><h2>专属于你的简历评分专家</h2><p>把公司名称、岗位名称、岗位 JD 和简历文本放进来，自动生成严格评分、问题诊断、修改建议和改写版本。</p></div><div class="card"><p>这个模块放在知识点梳理之前，服务的是最贴近大厂面试的第一步：先看你的简历与目标岗位是否匹配，再决定后面该优先补哪些知识点。这里的评分逻辑不是温和鼓励式，而是偏真实筛选标准：更重视岗位匹配度、项目深度、量化结果、技术栈可信度和简历表达质量。</p><div class="resume-grid"><div class="form-card"><div class="form-grid"><div class="field"><label>公司名称</label><input id="resume-company" placeholder="例如：字节跳动 / 腾讯 / 阿里云"/></div><div class="field"><label>岗位名称</label><input id="resume-role" placeholder="例如：大模型算法工程师 / LLM 应用开发"/></div><div class="field full"><label>岗位 JD</label><textarea id="resume-jd" placeholder="粘贴完整岗位 JD，越完整越好。"></textarea></div><div class="field full"><label>上传简历 PDF</label><div class="action-row"><input accept="application/pdf" id="resume-pdf" type="file"/><button class="secondary-btn" id="parse-resume-pdf" type="button">上传并解析 PDF</button><span class="status" id="pdf-status">未上传</span></div><div class="inline-note">先上传 PDF 自动解析，再按需微调文本内容。</div></div><div class="field full"><label>你的简历</label><textarea id="resume-cv" placeholder="直接粘贴纯文本简历；建议保留教育、实习、项目、技能、论文/竞赛等完整信息。" style="min-height:220px"></textarea></div></div><div class="action-row"><button class="primary-btn" id="run-resume-review">开始严格评分</button><button class="secondary-btn" id="fill-resume-demo">填充示例</button><button class="secondary-btn" id="clear-resume-form">清空</button><span class="status" id="resume-status">就绪</span></div><div class="inline-note">建议：如果你准备投递大厂 AI 岗，JD 和简历都尽量贴完整；信息越完整，评分与建议越稳定。</div></div><div class="output-card"><h3>评分面板</h3><div class="score-wrap single"><div class="score-chip large"><div class="k">总分</div><div class="v" id="score-total">—</div></div></div><div class="resume-detail-controls"><button class="secondary-btn" id="resume-expand-all" type="button">展开全部</button><span class="inline-note">点击每一项标题可单独展开 / 收起。</span></div><div class="resume-detail-area" id="resume-detail-area"><details class="resume-detail" open><summary>匹配结论</summary><ul id="verdict-list"><li>尚未生成</li></ul></details><details class="resume-detail"><summary>一句话总结</summary><ul id="summary-list"><li>尚未生成</li></ul></details><details class="resume-detail"><summary>核心优点</summary><ul id="strength-list"><li>尚未生成</li></ul></details><details class="resume-detail"><summary>主要问题</summary><ul id="weakness-list"><li>尚未生成</li></ul></details><details class="resume-detail"><summary>修改建议 / 改写方向</summary><ul id="suggestion-list"><li>尚未生成</li></ul></details><details class="resume-detail"><summary>高风险追问</summary><ul id="riskq-list"><li>尚未生成</li></ul></details></div></div></div></div></div></div><div class="memo-card" data-memo-section="sec-14"><h3>备忘录</h3><p>把你对这一节想额外记录的任何内容写在这里，例如容易忘的点、自己的理解、面试时想怎么答、还没弄懂的问题。</p><textarea class="memo-textarea" placeholder="在这里记录你对本小节的私人备忘录……"></textarea><div class="memo-row"><div class="memo-meta">尚未保存</div><div><button class="primary-btn memo-save">保存备忘录</button> <button class="secondary-btn memo-clear">清空本节</button></div></div></div></section><section class="section" id="sec-0"><div class="section-head"><div class="chapter-tag">第一章导言</div><h2>第一章导言 · 大模型预训练为什么是能力底座</h2><p>先建立阅读框架：这一章不是在讲某一个模型，而是在讲不同预训练路线为什么会出现，以及它们各自解决什么问题。</p></div><div class="tabs"><button class="tab-btn active" data-pane="concept-0">概念速通</button><button class="tab-btn" data-pane="interview-0">面经速通</button></div><div class="pane active" id="concept-0"><div class="card"><p>预训练是基础模型真正形成“通用能力底座”的阶段。后续的指令微调、偏好对齐、RAG、Agent 与应用开发，大多都建立在一个已经通过大规模语料学习到语言规律、知识共现关系和基本生成能力的模型之上。理解这一章时，最重要的不是死记模型名，而是把四件事连起来：模型结构是什么，训练目标是什么，推理方式是什么，工程代价是什么。</p><p>阅读顺序建议是：先看 Transformer 总体架构，再看编码器和解码器的差别，接着理解为什么 decoder-only 成为通用大模型主流，最后再看 MoE 和不同模型路线比较。这样读下来，后续的预训练选型、微调和推理优化会顺很多。</p></div></div><div class="pane" id="interview-0"><div class="qa-toolbar"><p>先从总述题入手，再进入具体技术追问。</p><button class="toggle-all">切换全览 / 折叠</button></div><details class="qa"><summary>问题 1：为什么说预训练是大模型能力底座？</summary><div class="answer"><p>因为预训练阶段决定了模型是否学会语言规律、知识统计模式和基础生成能力。后面的 SFT、RLHF、RAG 主要是在这个底座上做行为校准或任务适配，而不是从零造能力。</p></div></details><details class="qa"><summary>问题 2：学习预训练这一章时最应该抓住哪几个维度？</summary><div class="answer"><p>最应该抓结构、训练目标、信息流方向和推理形态四个维度。这样你在比较 BERT、GPT、T5、Mixtral 时，才不会只剩模型名字。</p></div></details></div><div class="memo-card" data-memo-section="sec-0"><h3>备忘录</h3><p>把你对这一节想额外记录的任何内容写在这里，例如容易忘的点、自己的理解、面试时想怎么答、还没弄懂的问题。</p><textarea class="memo-textarea" placeholder="在这里记录你对本小节的私人备忘录……"></textarea><div class="memo-row"><div class="memo-meta">尚未保存</div><div><button class="primary-btn memo-save">保存备忘录</button> <button class="secondary-btn memo-clear">清空本节</button></div></div></div></section>
+<section class="section" id="sec-1">
+<div class="section-head">
+<h2>1. Transformer 预训练架构</h2>
+<p>从原始 Transformer 出发，理解 encoder-only、decoder-only、encoder-decoder 三条主路线是如何分化出来的。</p>
+</div>
+<div class="tabs">
+<button class="tab-btn active" data-pane="concept-1">概念速通</button>
+<button class="tab-btn" data-pane="interview-1">面经速通</button>
+</div>
+<div class="pane active" id="concept-1">
+<div class="card">
+<p>Transformer 最早提出时，并不是专门为“聊天式大模型”设计的，而是为序列到序列任务设计的通用神经网络架构。它最根本的改变，是不再依赖 RNN 那种沿时间步递归传播隐藏状态的方式，而是通过注意力机制，让每个位置直接与上下文中的其他位置建立关系。这使训练更容易并行，也让长距离依赖更容易建模。</p>
+<div class="figure">
+<img alt="Transformer 总体架构图" src="assets/transformer-overview-official.png"/>
+<div class="caption">图 1. 原始 Transformer 总体架构图。左侧为编码器堆栈，右侧为解码器堆栈；编码器内部使用 self-attention，解码器内部使用 masked self-attention，并通过 encoder-decoder attention 读取编码器输出。</div>
+</div>
+<p>原始 Transformer 的核心不是“更快”这么简单，而是把序列建模方式从“按时间递推状态”改成了“通过全局关系更新表示”。也正因为原始结构同时含有编码器和解码器，后来模型才自然分化出三条预训练路线：保留编码器的 BERT 路线、保留解码器的 GPT 路线，以及保留完整 encoder-decoder 的 T5 路线。</p>
+<h4>自回归语言模型的联合概率分解</h4>
+<div class="formula">$$
+P\!\left(x_1, x_2, \ldots, x_T\right)=P(x_1)\,P\!\left(x_2\mid x_1\right)\,P\!\left(x_3\mid x_1,x_2\right)\,\cdots\,P\!\left(x_T\mid x_1,x_2,\ldots,x_{T-1}\right)
+$$<p>这条公式表达的是：一个完整序列的联合概率，可以按链式法则拆成“前缀条件下当前 token 的条件概率”的连乘。</p></div>
+<h4>自回归语言模型的训练目标函数</h4>
+<div class="formula">$$
+\mathcal{L}_{\mathrm{CLM}}(\theta)=-\sum_{i=1}^{N}\sum_{t=1}^{T_i}\log P_{\theta}\!\left(x_{i,t}\mid x_{i,1},x_{i,2},\ldots,x_{i,t-1}\right)
+$$<p>这里，$N$ 表示训练样本数，$T_i$ 表示第 $i$ 个样本长度，$x_{i,t}$ 表示第 $i$ 个样本在位置 $t$ 的真实 token。GPT、Llama、BLOOM 等 decoder-only 大模型的核心预训练目标都属于这一类。</p></div>
+<h4>掩码语言模型的训练目标函数</h4>
+<div class="formula">$$
+\mathcal{L}_{\mathrm{MLM}}(\theta)=-\sum_{i=1}^{N}\sum_{t\in M_i}\log P_{\theta}\!\left(x_{i,t}\mid \tilde{x}_{i,1},\tilde{x}_{i,2},\ldots,\tilde{x}_{i,T_i}\right)
+$$<p>其中，$M_i$ 是第 $i$ 个样本中被掩码的位置集合，$\tilde{x}_{i,1}, \ldots, \tilde{x}_{i,T_i}$ 表示掩码后的输入序列。BERT 的关键思想正是只在被遮住的位置上计算恢复损失。</p></div>
+<h4>Text-to-Text 去噪目标函数</h4>
+<div class="formula">$$
+\mathcal{L}_{\mathrm{text2text}}(\theta)=-\sum_{i=1}^{N}\sum_{t=1}^{T_i^{(y)}}\log P_{\theta}\!\left(y_{i,t}\mid \tilde{x}_i, y_{i,1},y_{i,2},\ldots,y_{i,t-1}\right)
+$$<p>这里，$\tilde{x}_i$ 表示被扰动后的输入，$y_i$ 表示目标输出序列。T5 这一路线的重要性，在于它把各种 NLP 任务统一进了“输入文本到输出文本”的条件生成框架。</p></div>
+<h4>最小注意力计算示意代码</h4>
+<div class="codeblock"><div class="codehead"><span class="lang">python</span><button class="copy-btn">复制</button></div><pre><code class="language-python">import torch
+import math
+
+def scaled_dot_product_attention(Q, K, V):
+    scores = torch.matmul(Q, K.transpose(-2, -1)) / math.sqrt(Q.size(-1))
+    weights = torch.softmax(scores, dim=-1)
+    output = torch.matmul(weights, V)
+    return output, weights
+
+batch_size = 2
+seq_len = 4
+d_k = 8
+d_v = 8
+
+Q = torch.randn(batch_size, seq_len, d_k)
+K = torch.randn(batch_size, seq_len, d_k)
+V = torch.randn(batch_size, seq_len, d_v)
+
+output, weights = scaled_dot_product_attention(Q, K, V)
+print(output.shape)
+print(weights.shape)
+</code></pre></div>
+<p>这段代码不是为了实现完整模型，而是让学生把“公式—结构—计算流程”对上：先算相关性分数，再做 softmax，再对 Value 加权汇总。</p>
+</div>
+</div>
+<div class="pane" id="interview-1">
+<div class="qa-toolbar">
+<p>默认支持折叠阅读；也可以一键切换为全览模式。</p>
+<button class="toggle-all">切换全览 / 折叠</button>
+</div>
+<details class="qa"><summary>问题 1：为什么 Transformer 能替代 RNN 成为主流预训练架构？</summary><div class="answer"><p>因为 Transformer 用注意力机制直接建模 token 之间的关系，不需要像 RNN 那样按时间步递归传播状态，所以并行性更强，长距离依赖也更容易学习。对于大规模预训练来说，这两个优点都非常关键。</p></div></details>
+<details class="qa"><summary>问题 2：原始 Transformer、BERT、GPT、T5 的关系怎么讲最清楚？</summary><div class="answer"><p>原始 Transformer 是编码器—解码器结构。BERT 保留编码器，做双向表示学习；GPT 保留解码器，做自回归生成；T5 保留完整 encoder-decoder，把任务统一成 text-to-text。它们不是彼此替代关系，而是针对不同训练目标和推理形态做出的结构选择。</p></div></details>
+<details class="qa"><summary>问题 3：为什么现在通用基础大模型大量采用 decoder-only？</summary><div class="answer"><p>因为 decoder-only 的训练目标和推理过程最一致：训练时预测下一个 token，推理时也逐 token 往后生成。这种一致性非常适合聊天、写作、代码补全和开放式生成。</p></div></details>
+<details class="qa"><summary>问题 4：原始 Transformer 的 encoder-decoder 为什么没有完全成为通用聊天大模型主流？</summary><div class="answer"><p>它并不是“不行”，而是条件生成和开放式自回归生成的最优结构未必相同。对于通用续写和对话，decoder-only 更简单，训练目标和推理形态也更统一，因此在大规模基础模型上更占优。</p></div></details>
+<details class="qa"><summary>问题 5：自回归语言建模、掩码语言建模、text-to-text 去噪三者最本质的区别是什么？</summary><div class="answer"><p>自回归语言建模是基于历史前缀预测当前 token，强调单向生成；掩码语言建模是恢复被遮住的位置，强调双向表示学习；text-to-text 去噪是从被破坏的输入恢复目标输出，强调统一的条件生成框架。它们分别对应了解码器式、编码器式和 encoder-decoder 式主流路线。</p></div></details>
+</div>
+<div class="memo-card" data-memo-section="sec-1"><h3>备忘录</h3><p>把你对这一节想额外记录的任何内容写在这里，例如容易忘的点、自己的理解、面试时想怎么答、还没弄懂的问题。</p><textarea class="memo-textarea" placeholder="在这里记录你对本小节的私人备忘录……"></textarea><div class="memo-row"><div class="memo-meta">尚未保存</div><div><button class="primary-btn memo-save">保存备忘录</button> <button class="secondary-btn memo-clear">清空本节</button></div></div></div></section>
+<section class="section" id="sec-2">
+<div class="section-head"><h2>2. 编码器部分</h2><p>理解 encoder-only 路线为什么擅长表征学习，以及注意力、多头机制、BERT 预训练范式是怎样结合起来的。</p></div>
+<div class="tabs"><button class="tab-btn active" data-pane="concept-2">概念速通</button><button class="tab-btn" data-pane="interview-2">面经速通</button></div>
+<div class="pane active" id="concept-2">
+<div class="card">
+<p>编码器的核心职责不是“生成答案”，而是“把输入表示清楚”。在标准 Transformer 中，一个编码器层通常由多头自注意力、残差连接、层归一化和前馈网络组成。它最重要的结构特征是：每个 token 在更新表示时，都可以同时访问左侧和右侧上下文，因此它学到的是双向上下文化表示。</p>
+<div class="figure small"><img alt="Transformer 编码器结构图" src="assets/transformer-encoder-official.png"/><div class="caption">图 2. Transformer 编码器结构图。一个 encoder block 由多头自注意力、前馈网络以及配套的残差与归一化组成。</div></div>
+<p>编码器里最核心的计算仍然是缩放点积注意力。这个公式不只是“会背就行”，而是必须理解每一步的数值含义：点积得到相关性，缩放做数值稳定，softmax 把分数变成概率分布，加权求和得到新的上下文化表示。</p>
+<div class="formula">$$
+\mathrm{Attention}(Q,K,V)=\mathrm{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\right)V
+$$<p>其中，$Q$ 是查询矩阵，$K$ 是键矩阵，$V$ 是值矩阵，$d_k$ 是键向量的维度。除以 $\sqrt{d_k}$ 的目的是做尺度校正，防止维度增大后点积幅度过大，使 softmax 过于尖锐。</p></div>
+<div class="formula">$$
+\mathrm{MultiHead}(Q,K,V)=\mathrm{Concat}\!\left(\mathrm{head}_1,\mathrm{head}_2,\ldots,\mathrm{head}_h\right)W^{O}
+$$</div>
+<p>BERT 的重要性，在于它把 Transformer 编码器做成了大规模双向预训练模型。它不是逐 token 做 next-token prediction，而是通过 MLM 恢复被遮住的位置，从而学到双向上下文化表征。原论文虽然还引入了 NSP，但后续研究普遍认为 BERT 真正关键的增益来自双向 MLM，而不是 NSP 本身。</p>
+<div class="figure"><img alt="BERT 预训练与微调图" src="assets/bert-pretrain-finetune-official.png"/><div class="caption">图 3. BERT 预训练与微调范式图。先在通用语料上做双向预训练，再把 learned representation 迁移到下游理解任务。</div></div>
+<div class="figure"><img alt="BERT 输入与任务图" src="assets/bert-inputs-official.png"/><div class="caption">图 4. BERT 的输入组织方式与典型任务头。包括 Token Embedding、Segment Embedding、Position Embedding，以及句级与 token 级任务输出形式。</div></div>
+<h4>最小多头自注意力实现</h4>
+<div class="codeblock"><div class="codehead"><span class="lang">python</span><button class="copy-btn">复制</button></div><pre><code class="language-python">import torch
+import torch.nn as nn
+import math
+
+class MultiHeadSelfAttention(nn.Module):
+    def __init__(self, hidden_size, num_heads):
+        super().__init__()
+        assert hidden_size % num_heads == 0
+        self.hidden_size = hidden_size
+        self.num_heads = num_heads
+        self.head_dim = hidden_size // num_heads
+
+        self.W_q = nn.Linear(hidden_size, hidden_size)
+        self.W_k = nn.Linear(hidden_size, hidden_size)
+        self.W_v = nn.Linear(hidden_size, hidden_size)
+        self.W_o = nn.Linear(hidden_size, hidden_size)
+
+    def forward(self, x):
+        B, T, C = x.shape
+
+        Q = self.W_q(x).view(B, T, self.num_heads, self.head_dim).transpose(1, 2)
+        K = self.W_k(x).view(B, T, self.num_heads, self.head_dim).transpose(1, 2)
+        V = self.W_v(x).view(B, T, self.num_heads, self.head_dim).transpose(1, 2)
+
+        scores = torch.matmul(Q, K.transpose(-2, -1)) / math.sqrt(self.head_dim)
+        weights = torch.softmax(scores, dim=-1)
+        context = torch.matmul(weights, V)
+
+        context = context.transpose(1, 2).contiguous().view(B, T, C)
+        out = self.W_o(context)
+        return out
+
+x = torch.randn(2, 5, 16)
+attn = MultiHeadSelfAttention(hidden_size=16, num_heads=4)
+y = attn(x)
+print(y.shape)
+</code></pre></div>
+<p>这段代码最应该让学生看懂的是：多头并不是“换一个公式”，而是把隐藏维度拆成多个头，在多个子空间里并行计算注意力，再把结果拼接回来。</p>
+</div>
+</div>
+<div class="pane" id="interview-2">
+<div class="qa-toolbar"><p>默认支持折叠阅读；也可以一键切换为全览模式。</p><button class="toggle-all">切换全览 / 折叠</button></div>
+<details class="qa"><summary>问题 1：编码器为什么适合理解任务，而不适合开放式生成？</summary><div class="answer"><p>因为编码器在每一层都会同时利用左右上下文，所以它非常适合构造上下文化表示，用于分类、匹配和检索。但开放式生成要求当前位置不能看到未来 token，而编码器的双向信息流与这一要求冲突。</p></div></details>
+<details class="qa"><summary>问题 2：为什么注意力公式里要除以 $\sqrt{d_k}$？</summary><div class="answer"><p>当键向量维度 $d_k$ 变大时，点积的数值幅度会显著变大，softmax 可能进入很尖锐的区域，导致梯度不稳定。除以 $\sqrt{d_k}$ 本质上是在做尺度校正。</p></div></details>
+<details class="qa"><summary>问题 3：BERT 的预训练目标是什么？它学到了什么？</summary><div class="answer"><p>BERT 的核心预训练目标是 MLM，也就是恢复被遮住的 token。它学到的不是静态词向量，而是同一个 token 在不同上下文下的动态表示。</p></div></details>
+<details class="qa"><summary>问题 4：NSP 在 BERT 中到底重不重要？</summary><div class="answer"><p>BERT 原论文用了 NSP，但后续很多研究认为 NSP 不是核心贡献，真正关键的是双向掩码预训练。面试里如果只会说 NSP，而不理解 MLM 才是主干，通常说明掌握得不够深入。</p></div></details>
+<details class="qa"><summary>问题 5：多头注意力为什么比单头注意力更有表达力？</summary><div class="answer"><p>因为不同头可以在不同子空间中并行捕捉不同关系，不会把所有类型的依赖都压进同一组注意力权重里。多头机制提升的不是概念复杂度，而是表示的分工能力。</p></div></details>
+</div>
+<div class="memo-card" data-memo-section="sec-2"><h3>备忘录</h3><p>把你对这一节想额外记录的任何内容写在这里，例如容易忘的点、自己的理解、面试时想怎么答、还没弄懂的问题。</p><textarea class="memo-textarea" placeholder="在这里记录你对本小节的私人备忘录……"></textarea><div class="memo-row"><div class="memo-meta">尚未保存</div><div><button class="primary-btn memo-save">保存备忘录</button> <button class="secondary-btn memo-clear">清空本节</button></div></div></div></section>
+<section class="section" id="sec-3">
+<div class="section-head"><h2>3. 解码器部分</h2><p>理解 decoder-only 为什么成为通用大语言模型主流，以及 causal mask、自回归损失和生成机制如何统一起来。</p></div>
+<div class="tabs"><button class="tab-btn active" data-pane="concept-3">概念速通</button><button class="tab-btn" data-pane="interview-3">面经速通</button></div>
+<div class="pane active" id="concept-3">
+<div class="card">
+<p>解码器的核心职责是：在给定历史前缀的条件下，预测下一个 token。原始 Transformer 解码器包含 masked self-attention、encoder-decoder attention 和前馈网络。到了 GPT、Llama、BLOOM 这类 decoder-only 模型中，通常不再需要 cross-attention，因为模型不是“读一段源序列再翻译输出”，而是在单一上下文流中持续自回归生成。</p>
+<div class="figure small"><img alt="Transformer 解码器结构图" src="assets/transformer-decoder-official.png"/><div class="caption">图 5. Transformer 解码器结构图。与编码器相比，它多了 masked self-attention 的因果约束，以及可选的 encoder-decoder attention。</div></div>
+<p>解码器与编码器最重要的差别，是它必须屏蔽未来信息。为此，需要引入因果掩码矩阵 $M$：</p>
+<div class="formula">$$
+M_{ij}=\begin{cases}0,&amp; j\le i\\ -\infty,&amp; j&gt;i\end{cases}
+$$</div>
+<p>于是，带因果约束的自注意力写为：</p>
+<div class="formula">$$
+\mathrm{MaskedAttention}(Q,K,V)=\mathrm{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}+M\right)V
+$$<p>这个公式的含义是：未来位置的注意力分数在 softmax 前被压成负无穷，因此对应概率为零。没有这个掩码，自回归训练目标就会失真。</p></div>
+<div class="formula">$$
+\mathcal{L}_{\mathrm{AR}}(\theta)=-\sum_{i=1}^{N}\sum_{t=1}^{T_i}\log P_{\theta}\!\left(x_{i,t}\mid x_{i,1},x_{i,2},\ldots,x_{i,t-1}\right)
+$$<p>从表面看，它与自回归目标是同一个式子；但在解码器里，这个式子通过 causal mask 和逐 token 推理流程被严格落实，因此训练与推理完全一致。</p></div>
+<h4>最小因果掩码代码示意</h4>
+<div class="codeblock"><div class="codehead"><span class="lang">python</span><button class="copy-btn">复制</button></div><pre><code class="language-python">import torch
+import math
+
+def causal_self_attention(Q, K, V):
+    T = Q.size(-2)
+    scores = torch.matmul(Q, K.transpose(-2, -1)) / math.sqrt(Q.size(-1))
+
+    mask = torch.triu(torch.ones(T, T, device=Q.device), diagonal=1).bool()
+    scores = scores.masked_fill(mask, float('-inf'))
+
+    weights = torch.softmax(scores, dim=-1)
+    output = torch.matmul(weights, V)
+    return output, weights
+
+Q = torch.randn(1, 4, 8)
+K = torch.randn(1, 4, 8)
+V = torch.randn(1, 4, 8)
+
+output, weights = causal_self_attention(Q, K, V)
+print(output.shape)
+print(weights)
+</code></pre></div>
+<p>这段代码中最重要的是上三角掩码：未来位置全部被遮掉，因此当前位置永远无法访问未来 token。这正是 decoder-only 自回归训练成立的前提。</p>
+</div>
+</div>
+<div class="pane" id="interview-3">
+<div class="qa-toolbar"><p>默认支持折叠阅读；也可以一键切换为全览模式。</p><button class="toggle-all">切换全览 / 折叠</button></div>
+<details class="qa"><summary>问题 1：为什么 decoder-only 能成为通用大语言模型主流？</summary><div class="answer"><p>因为 decoder-only 的训练目标和推理方式完全一致，都是根据历史前缀预测下一个 token。这种一致性非常适合开放式生成，也更容易放大 in-context learning 能力。</p></div></details>
+<details class="qa"><summary>问题 2：causal mask 到底在防什么？</summary><div class="answer"><p>它防止模型在训练时偷看未来 token。如果当前位置能看到未来答案，那么模型学到的就不是真正的自回归条件概率。</p></div></details>
+<details class="qa"><summary>问题 3：GPT-3 和 BERT 在预训练目标上最本质的区别是什么？</summary><div class="answer"><p>GPT-3 做的是单向自回归 next-token prediction，只看历史；BERT 做的是双向 MLM，可同时利用左右上下文恢复 mask 位置。两者的差别来自信息流方向和任务目标，而不是规模大小。</p></div></details>
+<details class="qa"><summary>问题 4：为什么 decoder-only 推理时可以边写边生成，而 encoder-only 不行？</summary><div class="answer"><p>因为 decoder-only 的训练目标本来就是逐 token 自回归生成，推理形态与训练一致；而 encoder-only 学到的是双向表示，不满足“当前位置不能看未来”的生成约束。</p></div></details>
+<details class="qa"><summary>问题 5：masked self-attention 和 encoder-decoder attention 的区别是什么？</summary><div class="answer"><p>masked self-attention 让解码器读取自己的历史前缀；encoder-decoder attention 则让解码器读取编码器输出的输入表示。前者用于控制生成历史，后者用于条件生成时读取源输入。</p></div></details>
+</div>
+<div class="memo-card" data-memo-section="sec-3"><h3>备忘录</h3><p>把你对这一节想额外记录的任何内容写在这里，例如容易忘的点、自己的理解、面试时想怎么答、还没弄懂的问题。</p><textarea class="memo-textarea" placeholder="在这里记录你对本小节的私人备忘录……"></textarea><div class="memo-row"><div class="memo-meta">尚未保存</div><div><button class="primary-btn memo-save">保存备忘录</button> <button class="secondary-btn memo-clear">清空本节</button></div></div></div></section>
+<section class="section" id="sec-4">
+<div class="section-head"><h2>4. MoE（专家混合模型）</h2><p>理解稀疏激活为什么能扩模型容量，以及 MoE 为什么既诱人又难做。</p></div>
+<div class="tabs"><button class="tab-btn active" data-pane="concept-4">概念速通</button><button class="tab-btn" data-pane="interview-4">面经速通</button></div>
+<div class="pane active" id="concept-4">
+<div class="card">
+<p>MoE 的全称是 Mixture of Experts，中文通常译为专家混合模型。它并不是把 Transformer 整个推翻重来，而是通常把每层中参数最多、计算最重的前馈网络部分替换成多个专家网络，再由一个路由器决定当前 token 应该送去哪些专家处理。它的本质不是“所有参数都参与计算”，而是“让每个 token 只激活最相关的少数参数”。</p>
+<div class="figure small"><img alt="Switch Transformer / MoE 路由图" src="assets/switch-moe-official.png"/><div class="caption">图 6. Switch Transformer / MoE 路由示意图。路由器先给出专家得分，再选择少量专家处理当前 token，最后聚合输出。</div></div>
+<p>如果输入表示记为 $h$，则路由器先给出各个专家的得分：</p>
+<div class="formula">$$
+g(h)=\mathrm{softmax}(W_r h)
+$$</div>
+<p>若采用 top-$k$ 路由，则先选出得分最高的 $k$ 个专家集合 $S(h)$，再将这些专家的输出加权求和：</p>
+<div class="formula">$$
+y=\sum_{e\in S(h)} \hat{g}_e(h)\, E_e(h)
+$$<p>这里，$E_e(h)$ 表示第 $e$ 个专家网络对输入 $h$ 的输出，$\hat{g}_e(h)$ 表示在被选中的专家集合内部归一化后的路由权重。这个式子表达了 MoE 的本质：不是 dense 全激活，而是 sparse 稀疏激活。</p></div>
+<p>MoE 的直接收益，是可以在相近计算预算下显著扩大模型容量；但代价也很明确，包括专家负载不均衡、all-to-all 通信、专家容量溢出和训练稳定性问题。Switch Transformer 的典型做法是 top-1 路由，Mixtral 则常见 top-2 路由。两者都属于在 decoder-only 主体内继续放大参数容量的路线。</p>
+<h4>最小 MoE 路由示例代码</h4>
+<div class="codeblock"><div class="codehead"><span class="lang">python</span><button class="copy-btn">复制</button></div><pre><code class="language-python">import torch
+import torch.nn as nn
+
+class SimpleExpert(nn.Module):
+    def __init__(self, hidden_size):
+        super().__init__()
+        self.ffn = nn.Sequential(
+            nn.Linear(hidden_size, hidden_size * 2),
+            nn.ReLU(),
+            nn.Linear(hidden_size * 2, hidden_size)
+        )
+
+    def forward(self, x):
+        return self.ffn(x)
+
+class SimpleMoE(nn.Module):
+    def __init__(self, hidden_size, num_experts):
+        super().__init__()
+        self.router = nn.Linear(hidden_size, num_experts)
+        self.experts = nn.ModuleList(
+            [SimpleExpert(hidden_size) for _ in range(num_experts)]
+        )
+
+    def forward(self, x):
+        gate_scores = torch.softmax(self.router(x), dim=-1)
+        top1_idx = torch.argmax(gate_scores, dim=-1)
+
+        outputs = torch.zeros_like(x)
+        for b in range(x.size(0)):
+            for t in range(x.size(1)):
+                expert_id = top1_idx[b, t].item()
+                outputs[b, t] = self.experts[expert_id](x[b, t])
+        return outputs, gate_scores
+
+x = torch.randn(2, 4, 8)
+moe = SimpleMoE(hidden_size=8, num_experts=4)
+y, scores = moe(x)
+print(y.shape)
+print(scores.shape)
+</code></pre></div>
+<p>这段代码为了教学刻意写得很直白：先路由，再选专家，再让对应专家处理 token。它没有覆盖真实大规模系统里的高效 dispatch 和并行通信，但足够帮助学生把“路由—专家—聚合”这条链路看懂。</p>
+</div>
+</div>
+<div class="pane" id="interview-4">
+<div class="qa-toolbar"><p>默认支持折叠阅读；也可以一键切换为全览模式。</p><button class="toggle-all">切换全览 / 折叠</button></div>
+<details class="qa"><summary>问题 1：MoE 为什么能扩大参数规模，但不让每步 FLOPs 按总参数线性爆炸？</summary><div class="answer"><p>因为它扩的是总参数，而不是每个 token 实际激活的参数。一个 token 只会被路由到少数几个专家，所以一次前向真正参与计算的是激活参数，而不是全模型总参数。</p></div></details>
+<details class="qa"><summary>问题 2：MoE 最大的难点是什么？</summary><div class="answer"><p>不是概念理解，而是工程实现。最典型的问题包括负载不均衡、all-to-all 通信开销、专家容量溢出和训练稳定性。面试里如果只会说“参数更多、效果更强”，通常不够。</p></div></details>
+<details class="qa"><summary>问题 3：Switch Transformer 和 Mixtral 在路由上有什么直观差别？</summary><div class="answer"><p>Switch Transformer 常见是 top-1 routing，每个 token 只去一个专家；Mixtral 常见是 top-2 routing，每个 token 去两个专家。后者通常表达能力更强，但系统复杂度更高。</p></div></details>
+<details class="qa"><summary>问题 4：为什么说 Mixtral 仍然属于 decoder-only 路线？</summary><div class="answer"><p>因为它的主干训练范式和推理方式仍然是自回归 decoder-only。它变化的是层内 FFN 的实现，从 dense FFN 变成 sparse MoE，而不是把整条预训练路线换掉。</p></div></details>
+<details class="qa"><summary>问题 5：为什么 MoE 的瓶颈常常不在理论，而在系统层面？</summary><div class="answer"><p>因为路由以后 token 会被分发到不同专家，实际训练中会引入跨设备通信、负载不均衡和容量管理问题。这些代价往往不是数学公式里直接能看出来的，但却决定了模型是否能真正跑起来。</p></div></details>
+</div>
+<div class="memo-card" data-memo-section="sec-4"><h3>备忘录</h3><p>把你对这一节想额外记录的任何内容写在这里，例如容易忘的点、自己的理解、面试时想怎么答、还没弄懂的问题。</p><textarea class="memo-textarea" placeholder="在这里记录你对本小节的私人备忘录……"></textarea><div class="memo-row"><div class="memo-meta">尚未保存</div><div><button class="primary-btn memo-save">保存备忘录</button> <button class="secondary-btn memo-clear">清空本节</button></div></div></div></section>
+<section class="section" id="sec-5">
+<div class="section-head"><h2>5. 不同大模型的预训练架构</h2><p>把 BERT、T5、GPT、Llama、BLOOM、Mixtral 放到同一坐标系里理解，而不是各自孤立地背模型名。</p></div>
+<div class="tabs"><button class="tab-btn active" data-pane="concept-5">概念速通</button><button class="tab-btn" data-pane="interview-5">面经速通</button></div>
+<div class="pane active" id="concept-5">
+<div class="card">
+<p>这一节最适合用对比方式来讲，因为真正的面试重点不是“你记住了多少模型名字”，而是“你能不能把不同架构放到同一个判断框架里理解”。对于预训练架构来说，这个判断框架通常包括四个维度：主体结构、训练目标、信息流方向和能力侧重。</p>
+<table class="compare">
+<thead><tr><th>模型</th><th>主体架构</th><th>预训练目标</th><th>信息流方向</th><th>主要能力侧重</th></tr></thead>
+<tbody>
+<tr><td>BERT</td><td>Encoder-only</td><td>MLM</td><td>双向</td><td>理解、分类、检索、抽取</td></tr>
+<tr><td>T5</td><td>Encoder-Decoder</td><td>Text-to-Text 去噪</td><td>编码器双向，解码器单向</td><td>翻译、摘要、问答、统一任务建模</td></tr>
+<tr><td>GPT-3</td><td>Decoder-only</td><td>Causal LM</td><td>单向自回归</td><td>通用生成、few-shot、in-context learning</td></tr>
+<tr><td>Llama 2</td><td>Decoder-only</td><td>Causal LM</td><td>单向自回归</td><td>开放权重基础模型</td></tr>
+<tr><td>BLOOM</td><td>Decoder-only</td><td>Causal LM</td><td>单向自回归</td><td>多语言开放模型</td></tr>
+<tr><td>Mixtral</td><td>Decoder-only + MoE</td><td>Causal LM</td><td>单向自回归 + 稀疏专家</td><td>更大容量与更优计算利用</td></tr>
+</tbody>
+</table>
+<p>这张表的重点不是背模型名，而是建立判断框架。BERT 的双向信息流决定了它更擅长理解；T5 的 encoder-decoder 结构决定了它天然适合 text-to-text 条件生成；GPT-3、Llama 2、BLOOM 之所以成为通用生成底座，是因为 decoder-only 与开放式生成高度一致；Mixtral 则说明 decoder-only 路线还可以继续通过稀疏专家结构向上扩展。</p>
+<p>如果把这几条路线压缩成一句最适合面试的话，那就是：<strong>预训练架构没有绝对先进落后，只有与目标任务、训练预算和推理形态是否匹配。</strong> 这句话如果能展开讲，通常说明候选人真的理解了“为什么模型会这样设计”。</p>
+</div>
+</div>
+<div class="pane" id="interview-5">
+<div class="qa-toolbar"><p>默认支持折叠阅读；也可以一键切换为全览模式。</p><button class="toggle-all">切换全览 / 折叠</button></div>
+<details class="qa"><summary>问题 1：BERT、T5、GPT 的本质区别是什么？</summary><div class="answer"><p>BERT 是 encoder-only，做双向表示学习；T5 是 encoder-decoder，把任务统一成 text-to-text；GPT 是 decoder-only，只看历史前缀做自回归生成。它们的差别来自信息流方向和训练目标。</p></div></details>
+<details class="qa"><summary>问题 2：如果你要做企业内部通用大模型底座，会优先考虑哪条路线？</summary><div class="answer"><p>如果目标是通用问答、写作、代码和 Agent 基座，我会优先考虑 decoder-only；如果任务以语义匹配、检索、分类为主，encoder-only 更高效；如果任务天然是翻译、摘要、改写这种条件生成，encoder-decoder 也很合理。关键是看任务形态，而不是跟风。</p></div></details>
+<details class="qa"><summary>问题 3：为什么现在很多人一说大模型就默认是 decoder-only？</summary><div class="answer"><p>因为最常见的使用场景是开放式生成，而 decoder-only 在训练目标和推理形态上最匹配这个场景。但这不意味着 encoder-only 和 encoder-decoder 失去价值，它们只是服务于不同问题。</p></div></details>
+<details class="qa"><summary>问题 4：BLOOM 和 Llama 2 虽然都属于 decoder-only，它们的区别重点一般怎么答？</summary><div class="answer"><p>主干预训练范式相同，都是 causal language modeling；区别更多体现在数据构成、训练细节、开放性、多语言能力和工程路线。面试里不要把“同属 decoder-only”误讲成“几乎一样”。</p></div></details>
+<details class="qa"><summary>问题 5：为什么 Mixtral 能同时被归类到 decoder-only 和 MoE？</summary><div class="answer"><p>因为这两个标签描述的是不同层面的事情。decoder-only 描述的是整个模型的训练与生成范式；MoE 描述的是层内参数组织和激活方式。Mixtral 在训练范式上仍然是 decoder-only，在结构细节上则采用了 MoE。</p></div></details>
+</div>
+<div class="memo-card" data-memo-section="sec-5"><h3>备忘录</h3><p>把你对这一节想额外记录的任何内容写在这里，例如容易忘的点、自己的理解、面试时想怎么答、还没弄懂的问题。</p><textarea class="memo-textarea" placeholder="在这里记录你对本小节的私人备忘录……"></textarea><div class="memo-row"><div class="memo-meta">尚未保存</div><div><button class="primary-btn memo-save">保存备忘录</button> <button class="secondary-btn memo-clear">清空本节</button></div></div></div></section>
+<section class="section" id="sec-5a"><div class="section-head"><div class="chapter-tag">第二章导言</div><h2>第二章导言 · 为什么大模型时代需要 Fine-tuning 技术</h2><p>先建立第二章阅读框架：不是为了背 PEFT 名词，而是要理解“效果、显存、训练成本、部署成本”之间的取舍逻辑。</p></div><div class="tabs"><button class="tab-btn active" data-pane="concept-5a">概念速通</button><button class="tab-btn" data-pane="interview-5a">面经速通</button></div><div class="pane active" id="concept-5a"><div class="card"><p>大模型时代的微调不再只有全参数微调一条路。模型越大，优化器状态、梯度、参数副本、存储与多任务部署成本就越高。于是，Fine-tuning 技术逐渐发展出一整套参数高效微调路线：有的是插模块，有的是学软提示，有的是做低秩权重更新，有的是把量化和低秩更新结合起来。</p><p>阅读这一章的正确顺序通常是：先把 Full Fine-tuning 当作基线，再看 LoRA 与 QLoRA 这两条最主流路线，然后理解 Adapter、Prefix-Tuning、Prompt Tuning、P-Tuning v2 和 IA³ 分别对应哪一种适配思想。这样你在面试里才不会把所有 PEFT 技术说成“都是省参数”。</p></div></div><div class="pane" id="interview-5a"><div class="qa-toolbar"><p>先从全局理解问题入手，再进入具体 PEFT 技术。</p><button class="toggle-all">切换全览 / 折叠</button></div><details class="qa"><summary>问题 1：为什么大模型时代会系统性地需要 PEFT？</summary><div class="answer"><p>因为模型规模上去之后，全参数微调的显存、训练、存储和部署成本都会被放大。PEFT 的价值是尽量保留效果，同时把这些成本压下来。</p></div></details><details class="qa"><summary>问题 2：PEFT 技术最核心的共同目标是什么？</summary><div class="answer"><p>最核心的共同目标是：在尽量少改动基座模型参数的前提下，让模型具备足够强的任务适配能力，并降低多任务服务成本。</p></div></details></div><div class="memo-card" data-memo-section="sec-5a"><h3>备忘录</h3><p>把你对这一节想额外记录的任何内容写在这里，例如容易忘的点、自己的理解、面试时想怎么答、还没弄懂的问题。</p><textarea class="memo-textarea" placeholder="在这里记录你对本小节的私人备忘录……"></textarea><div class="memo-row"><div class="memo-meta">尚未保存</div><div><button class="primary-btn memo-save">保存备忘录</button> <button class="secondary-btn memo-clear">清空本节</button></div></div></div></section><section class="section" id="sec-6">
+<div class="section-head"><h2>第二章 · 1. 全参数微调（Full Fine-tuning）</h2><p>先建立基线：Full FT 到底在优化什么，为什么大模型时代会逼出 PEFT 路线。</p></div>
+<div class="tabs"><button class="tab-btn active" data-pane="concept-6">概念速通</button><button class="tab-btn" data-pane="interview-6">面经速通</button></div>
+<div class="pane active" id="concept-6"><div class="card">
+<p>全参数微调是最直接的 fine-tuning 方式：给定一个预训练模型，把模型中几乎所有参数都设为可训练，然后在下游任务数据上继续优化。它的优点是自由度最高，模型可以在整个权重空间里适配任务；缺点也非常直接：显存占用高、优化器状态重、每个任务都要保存一整套模型副本。对于 7B、13B、70B 级别的大模型来说，这种方式在单任务高资源设置里仍然可行，但在多任务、多客户或资源受限场景里通常代价过大。</p>
+<div class="formula">$$
+\mathcal{L}(\theta)=-\sum_{i=1}^{N}\log P_{\theta}\!\left(y_i\mid x_i\right)
+$$<p>这里的关键不是损失函数形式，而是：训练过程中，参数 $\theta$ 的大部分甚至全部分量都会被更新。后面各种 PEFT 方法，往往仍然优化类似的监督目标，但会显著改变“哪些参数允许更新”这一点。</p></div>
+<p>从面试角度，Full FT 这一节真正要讲清楚的是：为什么它在小模型时代很自然，在大模型时代却不再总是默认选项。原因不是“它不好”，而是显存、存储、部署、版本管理和多任务服务的综合成本都被模型规模放大了。</p>
+</div></div>
+<div class="pane" id="interview-6"><div class="qa-toolbar"><p>默认支持折叠阅读；也可以一键切换为全览模式。</p><button class="toggle-all">切换全览 / 折叠</button></div>
+<details class="qa"><summary>问题 1：全参数微调和 PEFT 的根本差别是什么？</summary><div class="answer"><p>根本差别不是损失函数，而是可训练参数范围。全参数微调让绝大多数权重都参与更新；PEFT 只训练一小部分附加参数或受限形式的更新，因此更省显存、更省存储，也更适合多任务部署。</p></div></details>
+<details class="qa"><summary>问题 2：为什么大模型时代不总是优先用全参数微调？</summary><div class="answer"><p>因为模型越大，显存、优化器状态和参数副本成本越高，而且每个任务都存一整套权重会让部署和版本管理变得很重。PEFT 正是为了解决这个问题。</p></div></details>
+<details class="qa"><summary>问题 3：全参数微调有没有不可替代的场景？</summary><div class="answer"><p>有。在高资源单任务、追求极致上限、模型规模可控、或者必须大幅改写模型行为时，全参数微调仍然有价值。PEFT 更像是高性价比方案，而不是对 Full FT 的彻底淘汰。</p></div></details>
+</div>
+<div class="memo-card" data-memo-section="sec-6"><h3>备忘录</h3><p>把你对这一节想额外记录的任何内容写在这里，例如容易忘的点、自己的理解、面试时想怎么答、还没弄懂的问题。</p><textarea class="memo-textarea" placeholder="在这里记录你对本小节的私人备忘录……"></textarea><div class="memo-row"><div class="memo-meta">尚未保存</div><div><button class="primary-btn memo-save">保存备忘录</button> <button class="secondary-btn memo-clear">清空本节</button></div></div></div></section>
+<section class="section" id="sec-7">
+<div class="section-head"><h2>第二章 · 2. LoRA</h2><p>最主流的 PEFT 路线：冻结基座权重，只学习低秩更新项。</p></div>
+<div class="tabs"><button class="tab-btn active" data-pane="concept-7">概念速通</button><button class="tab-btn" data-pane="interview-7">面经速通</button></div>
+<div class="pane active" id="concept-7"><div class="card">
+<p>LoRA 的核心思想是：不直接更新原始大矩阵，而是假设下游任务所需的权重更新具有低秩结构。于是，与其训练完整的 $W$，不如冻结原始权重，只学习一个低秩更新项 $\Delta W$。这使得可训练参数量、优化器状态和显存开销都显著下降，同时效果往往仍接近全参数微调。</p>
+<div class="formula">$$
+W'=W+\Delta W=W+BA
+$$</div>
+<div class="formula">$$
+A\in\mathbb{R}^{r\times k},\qquad B\in\mathbb{R}^{d\times r},\qquad W\in\mathbb{R}^{d\times k},\qquad r\ll \min(d,k)
+$$</div>
+<div class="formula">$$
+W'=W+\frac{\alpha}{r}BA
+$$<p>这里，$W$ 是冻结的原始权重，$A$ 和 $B$ 是唯一需要训练的低秩矩阵，$r$ 是 rank，$\alpha$ 是缩放系数。LoRA 的本质不是“插一个新模块”，而是把权重更新限制在低秩子空间中。</p></div>
+<p>LoRA 最常见的注入位置是注意力中的 $W_q$ 和 $W_v$，有时也会扩展到 $W_k$、$W_o$ 或 FFN 层。它很受欢迎的一个原因是：训练完成后，低秩更新项可以与原权重合并，因此推理路径通常不会像 Adapter 那样天然增加额外分支。</p>
+<div class="codeblock"><div class="codehead"><span class="lang">python</span><button class="copy-btn">复制</button></div><pre><code class="language-python">import torch
+import torch.nn as nn
+
+class LoRALinear(nn.Module):
+    def __init__(self, in_features, out_features, rank=8, alpha=16):
+        super().__init__()
+        self.weight = nn.Parameter(
+            torch.randn(out_features, in_features),
+            requires_grad=False
+        )
+
+        self.A = nn.Parameter(torch.randn(rank, in_features) * 0.01)
+        self.B = nn.Parameter(torch.randn(out_features, rank) * 0.01)
+
+        self.rank = rank
+        self.alpha = alpha
+
+    def forward(self, x):
+        base = x @ self.weight.t()
+        lora_update = x @ self.A.t()
+        lora_update = lora_update @ self.B.t()
+        lora_update = (self.alpha / self.rank) * lora_update
+        return base + lora_update
+</code></pre></div>
+<p>这段代码对应的正是公式里的 $W + \frac{\alpha}{r}BA$：`weight` 冻结不动，`A` 和 `B` 是唯一训练的参数。它最适合教学用途，用来把数学式子和代码实现对齐。</p>
+</div></div>
+<div class="pane" id="interview-7"><div class="qa-toolbar"><p>默认支持折叠阅读；也可以一键切换为全览模式。</p><button class="toggle-all">切换全览 / 折叠</button></div>
+<details class="qa"><summary>问题 1：LoRA 为什么叫 low-rank adaptation？</summary><div class="answer"><p>因为它假设下游任务所需的权重更新 $\Delta W$ 可以被压缩到低秩子空间中，用两个小矩阵 $B$ 和 $A$ 的乘积表示，从而显著减少可训练参数。</p></div></details>
+<details class="qa"><summary>问题 2：LoRA 和 Adapter 的本质区别是什么？</summary><div class="answer"><p>Adapter 是往网络里插入新的小模块；LoRA 是对原权重更新做低秩参数化。前者更像结构扩展，后者更像受限权重更新。</p></div></details>
+<details class="qa"><summary>问题 3：为什么 LoRA 推理通常不会明显增加延迟？</summary><div class="answer"><p>因为训练完成后，低秩更新项可以和原始权重合并，推理图仍然表现为一次普通线性变换。</p></div></details>
+<details class="qa"><summary>问题 4：LoRA 的 rank 太小或太大分别会怎样？</summary><div class="answer"><p>rank 太小可能表达能力不够，适配受限；rank 太大则会增加参数和显存开销，逐渐失去 PEFT 的效率优势。它本质上是效果和成本之间的折中超参数。</p></div></details>
+</div>
+<div class="memo-card" data-memo-section="sec-7"><h3>备忘录</h3><p>把你对这一节想额外记录的任何内容写在这里，例如容易忘的点、自己的理解、面试时想怎么答、还没弄懂的问题。</p><textarea class="memo-textarea" placeholder="在这里记录你对本小节的私人备忘录……"></textarea><div class="memo-row"><div class="memo-meta">尚未保存</div><div><button class="primary-btn memo-save">保存备忘录</button> <button class="secondary-btn memo-clear">清空本节</button></div></div></div></section>
+<section class="section" id="sec-8">
+<div class="section-head"><h2>第二章 · 3. QLoRA</h2><p>把 4-bit 量化基座与 LoRA 结合起来，在更小显存上微调更大模型。</p></div>
+<div class="tabs"><button class="tab-btn active" data-pane="concept-8">概念速通</button><button class="tab-btn" data-pane="interview-8">面经速通</button></div>
+<div class="pane active" id="concept-8"><div class="card">
+<p>QLoRA 不是一句简单的“量化版 LoRA”。它真正做的是：把预训练基础模型以 4-bit 量化形式冻结存储，再在其上训练 LoRA 参数。这样，基座模型的显存开销会显著下降，而任务适配能力仍由 LoRA 提供。QLoRA 之所以成为大模型低显存微调的重要方案，是因为它把量化和 PEFT 真正组合成了一条可落地的工程路径。</p>
+<div class="formula">$$
+W'=W_{\mathrm{quantized}}+\frac{\alpha}{r}BA
+$$<p>这里，$W_{\mathrm{quantized}}$ 表示被冻结的量化基座权重，$A$ 和 $B$ 仍然是可训练的低秩矩阵。它说明 QLoRA 的核心不是“训练量化权重”，而是在量化基座上训练 LoRA 适配器。</p></div>
+<p>QLoRA 真正的工程关键通常会被问到三点：NF4、Double Quantization、Paged Optimizers。NF4 解决“怎样更合适地用 4-bit 表示通常分布的权重”；Double Quantization 用更低成本存储量化常数；Paged Optimizers 用来缓解训练时的峰值显存问题。离开这三点，只说“QLoRA = 量化 + LoRA”通常是不够深入的。</p>
+<div class="codeblock"><div class="codehead"><span class="lang">python</span><button class="copy-btn">复制</button></div><pre><code class="language-python">from transformers import AutoModelForCausalLM, BitsAndBytesConfig
+from peft import LoraConfig, get_peft_model
+import torch
+
+quant_config = BitsAndBytesConfig(
+    load_in_4bit=True,
+    bnb_4bit_quant_type='nf4',
+    bnb_4bit_compute_dtype=torch.bfloat16,
+    bnb_4bit_use_double_quant=True
+)
+
+base_model = AutoModelForCausalLM.from_pretrained(
+    'your-base-model',
+    quantization_config=quant_config,
+    device_map='auto'
+)
+
+lora_config = LoraConfig(
+    r=8,
+    lora_alpha=16,
+    target_modules=['q_proj', 'v_proj'],
+    lora_dropout=0.05,
+    bias='none',
+    task_type='CAUSAL_LM'
+)
+
+model = get_peft_model(base_model, lora_config)
+model.print_trainable_parameters()
+</code></pre></div>
+<p>这段代码把 QLoRA 的三层结构清楚串起来：先用 4-bit 量化配置加载冻结基座，再定义 LoRA 配置，再把 LoRA 适配器挂到量化模型上。这样学生才会真正理解 QLoRA 的工程逻辑。</p>
+</div></div>
+<div class="pane" id="interview-8"><div class="qa-toolbar"><p>默认支持折叠阅读；也可以一键切换为全览模式。</p><button class="toggle-all">切换全览 / 折叠</button></div>
+<details class="qa"><summary>问题 1：QLoRA 和普通 LoRA 的核心区别是什么？</summary><div class="answer"><p>LoRA 冻结的是全精度基座模型，只训练低秩更新；QLoRA 则把基座模型先量化成 4-bit 冻结存储，再在其上训练 LoRA 参数，从而进一步降低显存占用。</p></div></details>
+<details class="qa"><summary>问题 2：QLoRA 为什么能在更小显存上微调更大模型？</summary><div class="answer"><p>因为它省显存的关键不只是 LoRA，而是 4-bit NF4 量化、double quantization 和 paged optimizers 一起作用，把基座模型和训练过程中的显存开销都压下来了。</p></div></details>
+<details class="qa"><summary>问题 3：QLoRA 会不会明显掉精度？</summary><div class="answer"><p>QLoRA 的核心结论之一就是：在很多任务上，它能保持接近全精度微调的效果，因此不是简单的“省显存但大量掉点”。</p></div></details>
+<details class="qa"><summary>问题 4：为什么 QLoRA 里经常强调 NF4？</summary><div class="answer"><p>因为论文专门提出 NF4 更适合通常分布的权重，不是随便一种 4-bit 量化都能达到相同效果。面试里如果能把这一点说出来，会显得你不是只记了一个名字。</p></div></details>
+</div>
+<div class="memo-card" data-memo-section="sec-8"><h3>备忘录</h3><p>把你对这一节想额外记录的任何内容写在这里，例如容易忘的点、自己的理解、面试时想怎么答、还没弄懂的问题。</p><textarea class="memo-textarea" placeholder="在这里记录你对本小节的私人备忘录……"></textarea><div class="memo-row"><div class="memo-meta">尚未保存</div><div><button class="primary-btn memo-save">保存备忘录</button> <button class="secondary-btn memo-clear">清空本节</button></div></div></div></section>
+<section class="section" id="sec-9">
+<div class="section-head"><h2>第二章 · 4. Adapter Tuning</h2><p>通过插入瓶颈模块完成任务适配，是最经典的早期 PEFT 路线之一。</p></div>
+<div class="tabs"><button class="tab-btn active" data-pane="concept-9">概念速通</button><button class="tab-btn" data-pane="interview-9">面经速通</button></div>
+<div class="pane active" id="concept-9"><div class="card">
+<p>Adapter 的核心思想是：不直接改动原始大权重，而是在 Transformer 层中插入很小的可训练瓶颈模块。一个典型 Adapter 先把隐藏状态降维，再经过非线性激活，再映射回原维度，最后用残差连接加回去。这样，主模型可以冻结，而每个任务只需训练和保存自己的 Adapter 权重。</p>
+<div class="formula">$$
+\mathrm{Adapter}(h)=W_{\mathrm{up}}\,\sigma\!\left(W_{\mathrm{down}}h\right)
+$$</div>
+<div class="formula">$$
+h'=h+\mathrm{Adapter}(h)
+$$<p>这里，$W_{\mathrm{down}}$ 把高维隐藏状态压到更小的瓶颈维度，$W_{\mathrm{up}}$ 再映射回原维度。参数量之所以少，关键就在这个瓶颈维度远小于原始隐藏维度。</p></div>
+<div class="codeblock"><div class="codehead"><span class="lang">python</span><button class="copy-btn">复制</button></div><pre><code class="language-python">import torch
+import torch.nn as nn
+
+class Adapter(nn.Module):
+    def __init__(self, hidden_size, bottleneck_size):
+        super().__init__()
+        self.down = nn.Linear(hidden_size, bottleneck_size)
+        self.act = nn.ReLU()
+        self.up = nn.Linear(bottleneck_size, hidden_size)
+
+    def forward(self, h):
+        return h + self.up(self.act(self.down(h)))
+</code></pre></div>
+<p>这段代码非常适合作为 Adapter 的教学最小实现：它把“瓶颈结构 + 残差加回”这两个核心动作完整保留下来了。</p>
+</div></div>
+<div class="pane" id="interview-9"><div class="qa-toolbar"><p>默认支持折叠阅读；也可以一键切换为全览模式。</p><button class="toggle-all">切换全览 / 折叠</button></div>
+<details class="qa"><summary>问题 1：Adapter 为什么叫瓶颈结构？</summary><div class="answer"><p>因为它先把高维隐藏状态降到更小维度，再升回原维度，中间这个低维空间就是瓶颈。参数量之所以少，本质上也来自这个瓶颈设计。</p></div></details>
+<details class="qa"><summary>问题 2：Adapter 和 LoRA 的最大区别是什么？</summary><div class="answer"><p>Adapter 是插入新模块；LoRA 是对原权重更新做低秩参数化。一个偏结构扩展，一个偏权重受限更新。</p></div></details>
+<details class="qa"><summary>问题 3：Adapter 为什么在多任务场景里很有吸引力？</summary><div class="answer"><p>因为一个基础模型可以挂多个任务专属 Adapter，不必为每个任务保存一整套大模型权重。这让多任务管理和版本切换更方便。</p></div></details>
+</div>
+<div class="memo-card" data-memo-section="sec-9"><h3>备忘录</h3><p>把你对这一节想额外记录的任何内容写在这里，例如容易忘的点、自己的理解、面试时想怎么答、还没弄懂的问题。</p><textarea class="memo-textarea" placeholder="在这里记录你对本小节的私人备忘录……"></textarea><div class="memo-row"><div class="memo-meta">尚未保存</div><div><button class="primary-btn memo-save">保存备忘录</button> <button class="secondary-btn memo-clear">清空本节</button></div></div></div></section>
+<section class="section" id="sec-10">
+<div class="section-head"><h2>第二章 · 5. Prefix-Tuning</h2><p>不是只在输入前拼提示，而是把前缀直接注入到每层注意力的 Key / Value 中。</p></div>
+<div class="tabs"><button class="tab-btn active" data-pane="concept-10">概念速通</button><button class="tab-btn" data-pane="interview-10">面经速通</button></div>
+<div class="pane active" id="concept-10"><div class="card">
+<p>Prefix-Tuning 可以看作 Prompt Tuning 的进一步发展。它不是只在输入嵌入前面拼一小段软提示，而是把可训练前缀作为“虚拟 token”，注入到每层注意力的 Key 和 Value 中。这样，模型在所有层计算注意力时都会“看到”这段前缀，因此控制力通常比只在输入层加软提示更强。</p>
+<div class="formula">$$
+K'=[K_{\mathrm{prefix}};K],\qquad V'=[V_{\mathrm{prefix}};V]
+$$</div>
+<div class="formula">$$
+\mathrm{Attention}(Q,K',V')=\mathrm{softmax}\!\left(\frac{Q{K'}^{\top}}{\sqrt{d_k}}\right)V'
+$$<p>这两个式子说明：Prefix-Tuning 的前缀不是停留在输入口，而是直接进入每层注意力的内部计算。这也是它比普通 Prompt Tuning 更“深入”的原因。</p></div>
+</div></div>
+<div class="pane" id="interview-10"><div class="qa-toolbar"><p>默认支持折叠阅读；也可以一键切换为全览模式。</p><button class="toggle-all">切换全览 / 折叠</button></div>
+<details class="qa"><summary>问题 1：Prefix-Tuning 和 Prompt Tuning 的区别是什么？</summary><div class="answer"><p>Prompt Tuning 更多是在输入端学习软提示；Prefix-Tuning 则把前缀注入到每层注意力的 Key/Value 中，因此控制更深入，通常对生成任务更有效。</p></div></details>
+<details class="qa"><summary>问题 2：为什么 Prefix-Tuning 常被称作 virtual tokens？</summary><div class="answer"><p>因为这些前缀不是实际文本 token，而是可训练的连续向量，但在注意力计算里，它们像额外 token 一样被模型关注。</p></div></details>
+</div>
+<div class="memo-card" data-memo-section="sec-10"><h3>备忘录</h3><p>把你对这一节想额外记录的任何内容写在这里，例如容易忘的点、自己的理解、面试时想怎么答、还没弄懂的问题。</p><textarea class="memo-textarea" placeholder="在这里记录你对本小节的私人备忘录……"></textarea><div class="memo-row"><div class="memo-meta">尚未保存</div><div><button class="primary-btn memo-save">保存备忘录</button> <button class="secondary-btn memo-clear">清空本节</button></div></div></div></section>
+<section class="section" id="sec-11">
+<div class="section-head"><h2>第二章 · 6. Prompt Tuning</h2><p>通过学习输入前方的连续软提示来适配任务，而不是修改模型主体。</p></div>
+<div class="tabs"><button class="tab-btn active" data-pane="concept-11">概念速通</button><button class="tab-btn" data-pane="interview-11">面经速通</button></div>
+<div class="pane active" id="concept-11"><div class="card">
+<p>Prompt Tuning 学习的是连续软提示向量，而不是离散自然语言 prompt。它会在输入嵌入序列前面加上一小段可训练的向量，让冻结的大模型在这些软提示条件下适配新任务。模型主体不更新，更新的只是这组提示向量。</p>
+<div class="formula">$$
+E(x_1),E(x_2),\ldots,E(x_T)
+$$</div>
+<div class="formula">$$
+p_1,p_2,\ldots,p_m,E(x_1),E(x_2),\ldots,E(x_T)
+$$<p>第一行表示原始输入嵌入序列，第二行表示加入软提示后的输入。Prompt Tuning 的本质，就是只训练 $p_1, p_2, \ldots, p_m$ 这组软提示向量。</p></div>
+<p>它的优点是参数极少，实现简单；缺点是控制能力有限，尤其在中小模型或复杂任务上，单纯输入侧软提示未必足够强。</p>
+</div></div>
+<div class="pane" id="interview-11"><div class="qa-toolbar"><p>默认支持折叠阅读；也可以一键切换为全览模式。</p><button class="toggle-all">切换全览 / 折叠</button></div>
+<details class="qa"><summary>问题 1：Prompt Tuning 和人工写 prompt 的本质区别是什么？</summary><div class="answer"><p>人工 prompt 是离散文本模板，由人手工设计；Prompt Tuning 学的是连续可训练向量，是一种参数学习方法，不是简单的提示工程。</p></div></details>
+<details class="qa"><summary>问题 2：为什么 Prompt Tuning 经常和“大模型规模”一起讨论？</summary><div class="answer"><p>因为相关研究发现，随着模型规模变大，仅通过学习少量软提示也能越来越接近全参数微调，这说明大模型本身的通用能力越强，输入侧的小规模适配越有可能奏效。</p></div></details>
+</div>
+<div class="memo-card" data-memo-section="sec-11"><h3>备忘录</h3><p>把你对这一节想额外记录的任何内容写在这里，例如容易忘的点、自己的理解、面试时想怎么答、还没弄懂的问题。</p><textarea class="memo-textarea" placeholder="在这里记录你对本小节的私人备忘录……"></textarea><div class="memo-row"><div class="memo-meta">尚未保存</div><div><button class="primary-btn memo-save">保存备忘录</button> <button class="secondary-btn memo-clear">清空本节</button></div></div></div></section>
+<section class="section" id="sec-12">
+<div class="section-head"><h2>第二章 · 7. P-Tuning v2</h2><p>把连续提示从“浅提示”推进到“深提示”，提升 prompt 路线的普适性。</p></div>
+<div class="tabs"><button class="tab-btn active" data-pane="concept-12">概念速通</button><button class="tab-btn" data-pane="interview-12">面经速通</button></div>
+<div class="pane active" id="concept-12"><div class="card">
+<p>P-Tuning v2 的核心结论非常重要：经过合适优化的 deep prompt tuning，可以在多种规模和任务上接近全参数微调。它不是简单重复 Prompt Tuning，而是把提示信号扩展到更深层、更普适的设置中，从而提升优化稳定性和任务覆盖范围。</p>
+<p>如果做一个直观比喻，普通 Prompt Tuning 更像是在模型入口处贴上几块任务提示牌；而 P-Tuning v2 更像是在多层内部都加入连续任务提示，让任务条件更深地影响表示流动。它的价值主要在于证明：prompt 路线并不是注定弱，而是原始形式过浅。</p>
+</div></div>
+<div class="pane" id="interview-12"><div class="qa-toolbar"><p>默认支持折叠阅读；也可以一键切换为全览模式。</p><button class="toggle-all">切换全览 / 折叠</button></div>
+<details class="qa"><summary>问题 1：P-Tuning v2 和普通 Prompt Tuning 的最大区别是什么？</summary><div class="answer"><p>最大的区别是 P-Tuning v2 更强调 deep prompt tuning，不只是输入层前面的那几段软提示，而是把提示信号更深地注入模型内部，因此优化稳定性和普适性更强。</p></div></details>
+<details class="qa"><summary>问题 2：P-Tuning v2 想解决什么问题？</summary><div class="answer"><p>它主要想解决早期 prompt tuning 在中小模型、理解任务和部分数据设置下效果不稳定的问题，证明经过更合理的设计和优化，prompt 类 PEFT 也可以很强。</p></div></details>
+</div>
+<div class="memo-card" data-memo-section="sec-12"><h3>备忘录</h3><p>把你对这一节想额外记录的任何内容写在这里，例如容易忘的点、自己的理解、面试时想怎么答、还没弄懂的问题。</p><textarea class="memo-textarea" placeholder="在这里记录你对本小节的私人备忘录……"></textarea><div class="memo-row"><div class="memo-meta">尚未保存</div><div><button class="primary-btn memo-save">保存备忘录</button> <button class="secondary-btn memo-clear">清空本节</button></div></div></div></section>
+<section class="section" id="sec-13">
+<div class="section-head"><h2>第二章 · 8. IA³</h2><p>不是插模块，也不是低秩增量，而是通过学习少量缩放向量调节激活。</p></div>
+<div class="tabs"><button class="tab-btn active" data-pane="concept-13">概念速通</button><button class="tab-btn" data-pane="interview-13">面经速通</button></div>
+<div class="pane active" id="concept-13"><div class="card">
+<p>IA³ 的思路非常轻量。它不是像 Adapter 那样插新模块，也不是像 LoRA 那样对权重做低秩更新，而是学习少量向量，对模型内部激活进行逐元素缩放，从而调节不同通道的重要性。它的优点是参数极少；面试里真正关键的是能把它和 LoRA、Adapter 区分开来。</p>
+<div class="formula">$$
+h'=\lambda\odot h
+$$<p>这里，$h$ 表示某层中间激活，$\lambda$ 表示可训练缩放向量，$\odot$ 表示逐元素乘法。它表达的不是权重更新，而是“哪些通道该放大，哪些通道该抑制”。</p></div>
+<p>从表达能力看，IA³ 由于形式更轻，因此它的能力上限和适用稳定性通常更依赖任务设置；但从参数效率角度，它是一条非常极致的 PEFT 路线。</p>
+</div></div>
+<div class="pane" id="interview-13"><div class="qa-toolbar"><p>默认支持折叠阅读；也可以一键切换为全览模式。</p><button class="toggle-all">切换全览 / 折叠</button></div>
+<details class="qa"><summary>问题 1：IA³ 和 LoRA 的本质区别是什么？</summary><div class="answer"><p>LoRA 学的是低秩权重更新；IA³ 学的是激活缩放向量。一个作用在权重空间，一个作用在激活空间。</p></div></details>
+<details class="qa"><summary>问题 2：IA³ 为什么训练参数会更少？</summary><div class="answer"><p>因为它不学习矩阵，只学习少量向量去缩放中间激活，所以参数量可以非常低。</p></div></details>
+</div>
+<div class="memo-card" data-memo-section="sec-13"><h3>备忘录</h3><p>把你对这一节想额外记录的任何内容写在这里，例如容易忘的点、自己的理解、面试时想怎么答、还没弄懂的问题。</p><textarea class="memo-textarea" placeholder="在这里记录你对本小节的私人备忘录……"></textarea><div class="memo-row"><div class="memo-meta">尚未保存</div><div><button class="primary-btn memo-save">保存备忘录</button> <button class="secondary-btn memo-clear">清空本节</button></div></div></div></section>
+<div class="footer">本页为静态网页素材，可直接上传 GitHub Pages / Vercel。左侧新增专属于你的简历评分专家模块；章节导言已独立放在目录中；公式使用代码渲染，代码块为本地高亮样式。</div>
+</div>
+</main>
+</div>
+<script>
+    const sections = [...document.querySelectorAll('.section')];
+    const navLinks = [...document.querySelectorAll('.sidebar .nav a[data-target]')];
+    const globalModeButtons = [...document.querySelectorAll('#globalMode button')];
+
+    function setSection(id){
+      sections.forEach(s=>s.classList.toggle('active', s.id===id));
+      navLinks.forEach(a=>a.classList.toggle('active', a.dataset.target===id));
+      history.replaceState(null,'','#'+id);
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    navLinks.forEach(a=>a.addEventListener('click', e=>{e.preventDefault(); setSection(a.dataset.target);}));
+
+    function setMode(mode){
+      globalModeButtons.forEach(b=>b.classList.toggle('active', b.dataset.mode===mode));
+      document.querySelectorAll('.section.active').forEach(section=>{
+        const targetPane = section.querySelector(`#${mode}-${section.id.split('-')[1]}`);
+        section.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+        section.querySelectorAll('.tab-btn').forEach(btn=>btn.classList.remove('active'));
+        if(targetPane){
+          targetPane.classList.add('active');
+          const targetBtn = section.querySelector(`.tab-btn[data-pane="${targetPane.id}"]`);
+          if(targetBtn) targetBtn.classList.add('active');
+        }
+      });
+    }
+
+    globalModeButtons.forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+
+    // tab buttons are bound after memo UI setup
+
+    document.querySelectorAll('.copy-btn').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        const code = btn.closest('.codeblock').querySelector('code').innerText;
+        try{
+          await navigator.clipboard.writeText(code);
+          const old = btn.textContent;
+          btn.textContent = '已复制';
+          setTimeout(()=>btn.textContent = old, 1200);
+        }catch(e){
+          btn.textContent = '复制失败';
+          setTimeout(()=>btn.textContent = '复制', 1200);
+        }
+      });
+    });
+
+    document.querySelectorAll('.toggle-all').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const pane = btn.closest('.pane');
+        const all = [...pane.querySelectorAll('details.qa')];
+        const shouldOpen = all.some(d=>!d.open);
+        all.forEach(d=>d.open = shouldOpen);
+      });
+    });
+
+
+    function setList(id, arr){
+      const el = document.getElementById(id);
+      if(!el) return;
+      const safe = Array.isArray(arr) && arr.length ? arr : ['未生成'];
+      el.innerHTML = safe.map(x=>`<li>${String(x)}</li>`).join('');
+    }
+
+    function renderResumeResult(data){
+      document.getElementById('score-total').textContent = data.overall_score ?? '—';
+      setList('verdict-list', [
+        (data.pool_decision ? `入池判断：${data.pool_decision}` : null),
+        (data.verdict ? `综合结论：${data.verdict}` : null),
+        (data.risk_level ? `风险等级：${data.risk_level}` : null),
+        (data.match_assessment ? `岗位匹配：${data.match_assessment}` : null)
+      ].filter(Boolean));
+      setList('summary-list', [data.one_sentence_summary || '未生成']);
+      setList('strength-list', data.strengths);
+      setList('weakness-list', data.weaknesses);
+      setList('suggestion-list', [...(data.suggestions||[]), ...(data.rewrite_examples||[])]);
+      setList('riskq-list', data.risk_questions);
+    }
+
+
+    function includesAny(text, words){
+      const t = String(text||'').toLowerCase();
+      return words.some(w=>t.includes(String(w).toLowerCase()));
+    }
+    function hitCount(text, words){
+      const t = String(text||'').toLowerCase();
+      return words.reduce((n,w)=>n + (t.includes(String(w).toLowerCase()) ? 1 : 0), 0);
+    }
+    function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+    const SCHOOL_BUCKETS = {
+      china_top985:["清华大学","北京大学","复旦大学","上海交通大学","浙江大学","中国科学技术大学","南京大学"],
+      china_985:["中国人民大学","北京航空航天大学","同济大学","哈尔滨工业大学","西安交通大学","武汉大学","华中科技大学","中山大学","厦门大学","天津大学","东南大学","北京师范大学","南开大学","吉林大学","山东大学","四川大学","重庆大学","电子科技大学","华南理工大学","大连理工大学","西北工业大学","中南大学","湖南大学","东北大学","兰州大学","中国农业大学","中央民族大学","国防科技大学"],
+      china_211:["北京邮电大学","上海财经大学","中央财经大学","对外经济贸易大学","北京交通大学","北京科技大学","南京航空航天大学","南京理工大学","苏州大学","华东理工大学","华东师范大学","上海外国语大学","武汉理工大学","西安电子科技大学","哈尔滨工程大学","中国政法大学","华中师范大学","暨南大学","北京外国语大学","中国传媒大学","河海大学","江南大学","南京师范大学","西南财经大学","西南交通大学","郑州大学","云南大学","合肥工业大学"],
+      us_top10:["Harvard","Stanford","MIT","Massachusetts Institute of Technology","Princeton","Yale","Columbia","Caltech","University of Chicago","Cornell","宾夕法尼亚大学"],
+      us_top30:["Northwestern","Duke","Johns Hopkins","Brown","Dartmouth","Vanderbilt","Rice","Washington University in St. Louis","UC Berkeley","UCLA","University of Michigan","Carnegie Mellon","Emory","Georgetown","University of Virginia","南加州大学"],
+      us_top50:["Tufts","NYU","Boston University","UIUC","University of Wisconsin-Madison","Purdue","University of Maryland","University of Washington","University of Florida","UC San Diego","UC Davis","UC Irvine","UC Santa Barbara","Northeastern"],
+      uk_top5:["Oxford","Cambridge","Imperial College London","LSE","伦敦政治经济学院"],
+      uk_top10:["UCL","University College London","Edinburgh","King's College London","Manchester","Bristol","Warwick"]
+    };
+
+    function schoolBucket(text){
+      const raw = String(text||'');
+      const lower = raw.toLowerCase();
+      const has = arr => arr.some(n => raw.includes(n) || lower.includes(String(n).toLowerCase()));
+      if (has(SCHOOL_BUCKETS.china_top985) || has(SCHOOL_BUCKETS.us_top10) || has(SCHOOL_BUCKETS.uk_top5)) return 'elite';
+      if (has(SCHOOL_BUCKETS.china_985) || has(SCHOOL_BUCKETS.us_top30) || has(SCHOOL_BUCKETS.uk_top10)) return 'strong';
+      if (has(SCHOOL_BUCKETS.china_211) || has(SCHOOL_BUCKETS.us_top50)) return 'good';
+      if (/双非一本|普通一本|一本/.test(raw)) return 'regular1';
+      if (/二本|学院/.test(raw)) return 'weak';
+      return 'unknown';
+    }
+
+    function splitEducationAssessment(cv){
+      const text = String(cv||'');
+      const firstPart = text.split(/硕士|master|博士|phd|研究生/i)[0];
+      const fullBucket = schoolBucket(text);
+      const firstBucket = schoolBucket(firstPart || text);
+      const hasMaster = /硕士|master|研究生/i.test(text);
+      const hasPhd = /博士|phd/i.test(text);
+      const advancedBucket = hasMaster || hasPhd ? schoolBucket(text.replace(firstPart,'')) : 'none';
+      return { firstBucket, advancedBucket, hasMaster, hasPhd, fullBucket };
+    }
+
+    function localResumeReview(company, role, jd, cv){
+      const jdFull = `${company}
+${role}
+${jd}`.toLowerCase();
+      const cvText = String(cv||'').toLowerCase();
+      const edu = splitEducationAssessment(cv);
+
+      const roleAITrain = includesAny(jdFull,['大模型训练','预训练','后训练','alignment','rlhf','dpo','ppo','分布式训练','cuda','推理优化','模型算法','infra']);
+      const roleLLMApp = includesAny(jdFull,['rag','agent','prompt','评测','部署','推理服务','应用开发','llm 应用','llm应用']);
+      const highBarRole = roleAITrain || includesAny(jdFull,['算法工程师','research','模型研发','核心研发']);
+      const hardSkills = ['llm','大模型','transformer','lora','qlora','rag','agent','评测','evaluation','deploy','serving','vllm','triton','pytorch','python','cuda','distributed','分布式','推理优化','sft','rlhf','dpo','ppo','多模态','mcp'];
+      const overlap = hardSkills.filter(k => jdFull.includes(k) && cvText.includes(k)).length;
+      const evidenceHits = hitCount(cv,['提升','降低','准确率','召回率','f1','auc','qps','时延','延迟','成本','ab test','a/b','线上','上线','win rate','吞吐','显存','ms','%','mrr','ndcg']);
+      const deepHits = hitCount(cv,['评测','benchmark','ablation','bad case','对比实验','误差分析','上线','部署','监控','灰度','回滚','数据集','loss','baseline','蒸馏','量化']);
+      const vagueHits = hitCount(cv,['负责','参与','协助','支持','配合','跟进']);
+      const projectHits = hitCount(cv,['项目','系统','平台','pipeline','训练','微调','检索','问答','服务','部署','框架']);
+      const experienceHits = hitCount(cv,['实习','intern','研究员','工程师','研发','算法','工作经历']);
+      const internshipMatchHits = hitCount(cv,['实习','大模型','算法','llm','rag','agent','训练','微调','评测','部署','推理']);
+
+      let baselineMin = 56, baselineMax = 65;
+      let baselineBand = '偏弱基调';
+      let ceilings = [];
+      let maxAllowed = 100;
+      let educationBaselineAssessment = '';
+      let degreeCompensationAssessment = '未检测到足以显著改变基调的更高层次学历补偿。';
+
+      if (edu.firstBucket === 'weak') {
+        baselineMin = highBarRole ? 42 : 48;
+        baselineMax = highBarRole ? 58 : 62;
+        baselineBand = '极弱/偏弱基调';
+        maxAllowed = Math.min(maxAllowed, highBarRole ? 58 : 62);
+        ceilings.push('第一学历偏弱，直接压低总体分数基调。');
+        educationBaselineAssessment = '第一学历属于明显弱势背景，在高竞争技术岗中会先天影响入池概率。';
+      } else if (edu.firstBucket === 'regular1' || edu.firstBucket === 'unknown') {
+        baselineMin = 56;
+        baselineMax = 68;
+        baselineBand = '偏弱到中等基调';
+        maxAllowed = Math.min(maxAllowed, 68);
+        ceilings.push('第一学历不属于强势院校背景，总分基调需保守处理。');
+        educationBaselineAssessment = '第一学历不算明显强势，只能依靠后续对口实习和项目把分数往上推。';
+      } else if (edu.firstBucket === 'good') {
+        baselineMin = 64;
+        baselineMax = 74;
+        baselineBand = '中等基调';
+        educationBaselineAssessment = '第一学历具备一定入池竞争力，但仍不足以单靠学校进入高分区。';
+      } else if (edu.firstBucket === 'strong') {
+        baselineMin = 70;
+        baselineMax = 80;
+        baselineBand = '偏强基调';
+        educationBaselineAssessment = '第一学历较强，可以提供更高的起始基调，但后续仍看实习和项目。';
+      } else if (edu.firstBucket === 'elite') {
+        baselineMin = 74;
+        baselineMax = 84;
+        baselineBand = '强竞争基调';
+        educationBaselineAssessment = '第一学历非常强，天然具备较高入池优先级。';
+      }
+
+      if ((edu.advancedBucket === 'good' || edu.advancedBucket === 'strong' || edu.advancedBucket === 'elite') && (edu.firstBucket === 'weak' || edu.firstBucket === 'regular1' || edu.firstBucket === 'unknown')) {
+        baselineMin += 3;
+        baselineMax += 6;
+        maxAllowed = Math.max(maxAllowed, baselineMax);
+        degreeCompensationAssessment = '硕士/博士学校背景较强，对第一学历形成了有限补偿，但不能完全洗白本科短板。';
+      } else if (edu.advancedBucket === 'strong' || edu.advancedBucket === 'elite') {
+        baselineMin += 1;
+        baselineMax += 3;
+        degreeCompensationAssessment = '硕士/博士背景进一步增强了教育竞争力，但主要作用仍是锦上添花。';
+      }
+
+      if (highBarRole && overlap < 4) {
+        maxAllowed = Math.min(maxAllowed, 60);
+        ceilings.push('目标岗位要求高，但简历与 JD 的核心技术栈重合度不足。');
+      } else if (overlap < 3) {
+        maxAllowed = Math.min(maxAllowed, 66);
+        ceilings.push('岗位相关技术栈匹配度不足。');
+      }
+      if (internshipMatchHits < 2 && experienceHits < 2) {
+        maxAllowed = Math.min(maxAllowed, 68);
+        ceilings.push('实习经历偏弱或与岗位不够对口，无法形成有效上浮。');
+      }
+      if (projectHits < 2 || deepHits < 2 || vagueHits >= 6) {
+        maxAllowed = Math.min(maxAllowed, 70);
+        ceilings.push('项目描述偏空，深挖性和真实性不足。');
+      }
+      if (evidenceHits < 2) {
+        maxAllowed = Math.min(maxAllowed, 75);
+        ceilings.push('量化结果与证据不足。');
+      }
+
+      let score = (baselineMin + baselineMax) / 2;
+      // education already defines baseline; floating factors adjust around it
+      score += Math.min(Math.max(internshipMatchHits - 2, -2), 4) * 2.2;
+      score += Math.min(Math.max(overlap - 3, -3), 5) * 1.8;
+      score += Math.min(Math.max(deepHits - 2, -2), 4) * 1.7;
+      score += Math.min(Math.max(evidenceHits - 2, -2), 4) * 1.5;
+      score -= vagueHits >= 7 ? 5 : vagueHits >= 5 ? 3 : 0;
+      score += includesAny(cv,['上线','线上','生产','部署']) ? 2 : 0;
+      score = Math.round(clamp(score, 25, 95));
+      score = Math.min(score, maxAllowed);
+
+      let poolDecision = '边缘观察';
+      let verdict = '可投但竞争力一般';
+      let risk = '中';
+      let matchAssessment = overlap >= 6 ? '高度对口' : overlap >= 4 ? '较对口' : overlap >= 2 ? '部分对口' : '明显不对口';
+      if (score >= 83) { poolDecision = '可以进池'; verdict = '强竞争候选人'; risk = '中低'; }
+      else if (score >= 75) { poolDecision = '可以进池'; verdict = '有明确竞争力，但仍有短板'; risk = '中'; }
+      else if (score >= 66) { poolDecision = '边缘观察'; verdict = '具备一定竞争力，但短板明显'; risk = '中高'; }
+      else if (score >= 56) { poolDecision = '边缘观察'; verdict = '初筛边缘，容易被更强候选人压过'; risk = '高'; }
+      else { poolDecision = '大概率淘汰'; verdict = '不建议推进到面试'; risk = '高'; }
+
+      const strengths=[];
+      if (edu.firstBucket === 'elite' || edu.firstBucket === 'strong') strengths.push('第一学历具备一定入池优势。');
+      if ((edu.advancedBucket === 'strong' || edu.advancedBucket === 'elite') && (edu.firstBucket === 'weak' || edu.firstBucket === 'regular1' || edu.firstBucket === 'unknown')) strengths.push('更高层次学历对本科背景形成了有限补偿。');
+      if (internshipMatchHits >= 3) strengths.push('实习经历与目标岗位方向较为一致，属于最有价值的上浮项之一。');
+      if (overlap >= 5) strengths.push('简历与目标岗位的核心技术点重合度较高。');
+      if (deepHits >= 3 && evidenceHits >= 3) strengths.push('项目存在评测、部署、结果指标等证据，可信度较好。');
+      while (strengths.length < 3) strengths.push('存在可保留内容，但仍需围绕目标岗位重写与强化。');
+
+      const weaknesses=[];
+      weaknesses.push(educationBaselineAssessment);
+      if (degreeCompensationAssessment && !degreeCompensationAssessment.startsWith('未检测')) weaknesses.push(degreeCompensationAssessment);
+      if (internshipMatchHits < 2) weaknesses.push('实习经历对口性不足，无法形成有效的竞争力上浮。');
+      if (overlap < 4) weaknesses.push('与目标 JD 的核心技术栈和任务场景重合度不够。');
+      if (projectHits < 2 || deepHits < 2) weaknesses.push('项目缺少方法细节、评测设计或可深挖技术点。');
+      if (evidenceHits < 2) weaknesses.push('量化指标和结果证据不足，简历可信度不够强。');
+      if (vagueHits >= 6) weaknesses.push('职责化措辞过多，个人贡献边界不清晰。');
+      const uniqWeak=[]; for (const w of weaknesses){ if (w && !uniqWeak.includes(w)) uniqWeak.push(w); }
+
+      return {
+        overall_score: score,
+        verdict,
+        pool_decision: poolDecision,
+        risk_level: risk,
+        baseline_band: baselineBand,
+        education_baseline_assessment: educationBaselineAssessment,
+        degree_compensation_assessment: degreeCompensationAssessment,
+        match_assessment: matchAssessment,
+        one_sentence_summary: ceilings.length ? `当前分数基调首先由学历背景决定，后续由实习对口性、技术栈匹配和项目证据向上或向下浮动；本简历已触发若干强筛限制。` : '当前简历未触发明显硬上限，但是否能稳进面试池仍高度取决于对口实习、项目深度和量化证据。',
+        hard_ceiling_triggered: { triggered: ceilings.length > 0, max_allowed_score: maxAllowed, reasons: ceilings },
+        strengths: strengths.slice(0,3),
+        weaknesses: uniqWeak.slice(0,4),
+        suggestions: [
+          '先按目标岗位重排简历内容：最对口的实习和项目必须提前，教育背景之后第一屏就要让筛选官看到。',
+          '如果第一学历不占优，就必须把实习与项目写得更硬：补齐方法、评测、baseline、结果和个人贡献边界。',
+          '把所有“负责/参与”改写成“做了什么技术动作 → 解决了什么问题 → 指标结果是什么”。',
+          '删除不能支撑追问的泛关键词，把版面让给真正与 JD 强相关、可被深挖的证据。'
+        ],
+        risk_questions: [
+          '你的第一学历背景一般，这段最核心的实习或项目，哪一点足以说服面试官给你一个例外机会？',
+          '你写到的结果提升具体是哪一个指标？数据规模、基线、评测方式分别是什么？',
+          '如果把你写的最强项目往下深挖两层，关键技术决策、失败案例和替代方案你能讲透吗？',
+          '目标岗位要求的核心技术点里，你简历中哪一段是真正最能对上号的？如果没有，原因是什么？'
+        ],
+        rewrite_examples: [
+          '将“参与大模型项目开发”改写为“在<具体团队/场景>中独立负责<具体模块>，完成<方法/策略>设计与评测，对比基线后在<指标>上提升<具体数字>”。',
+          '将“负责问答系统优化”改写为“围绕目标岗位相关的 RAG / 评测 / 部署链路，重构召回与排序策略，并补齐离线评测集、bad case 分析和线上指标，证明项目可被深挖且结果可信”。'
+        ]
+      };
+    }
+
+    const demoBtn = document.getElementById('fill-resume-demo');
+    if(demoBtn){
+      demoBtn.addEventListener('click', ()=>{
+        document.getElementById('resume-company').value = '某头部互联网公司';
+        document.getElementById('resume-role').value = '大模型应用开发工程师';
+        document.getElementById('resume-jd').value = '岗位职责：负责 RAG、Agent、Prompt 工程、模型服务化与评测系统建设；要求熟悉 Python、PyTorch、LangChain/LlamaIndex、向量数据库、LLM 推理部署与效果评测。';
+        document.getElementById('resume-cv').value = `教育背景：某 985 计算机硕士
+实习：在某创业公司做过 3 个月 AI 应用开发，负责调用通用大模型接口搭建文档问答 Demo。
+项目：1）校园问答机器人：使用向量检索和大模型生成答案；2）论文总结工具：支持 PDF 摘要与问答。
+技能：Python、FastAPI、MySQL、Docker、基础 PyTorch、基础 LangChain。`;
+      });
+    }
+    const clearBtn = document.getElementById('clear-resume-form');
+    if(clearBtn){
+      clearBtn.addEventListener('click', ()=>{
+        ['resume-company','resume-role','resume-jd','resume-cv'].forEach(id=>document.getElementById(id).value='');
+        const f=document.getElementById('resume-pdf'); if(f) f.value='';
+        document.getElementById('resume-status').textContent = '已清空';
+        const ps=document.getElementById('pdf-status'); if(ps) ps.textContent='未上传';
+      });
+    }
+
+
+    async function parsePdfToText(file){
+      const status = document.getElementById('pdf-status');
+      if(!file){ if(status) status.textContent='请选择 PDF'; return; }
+      try {
+        if(status) status.textContent='正在解析 PDF...';
+        const pdfjs = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs');
+        pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs';
+        const data = new Uint8Array(await file.arrayBuffer());
+        const pdf = await pdfjs.getDocument({data}).promise;
+        const pages = [];
+        for(let i=1;i<=pdf.numPages;i++){
+          const page = await pdf.getPage(i);
+          const txt = await page.getTextContent();
+          const line = txt.items.map(item=>item.str).join(' ');
+          pages.push(line);
+        }
+        const text = pages.join('\n\n').replace(/\s{2,}/g,' ').trim();
+        document.getElementById('resume-cv').value = text;
+        if(status) status.textContent = `解析完成，共 ${pdf.numPages} 页`;
+      } catch(err){
+        if(status) status.textContent='PDF 解析失败，请改为手动粘贴';
+      }
+    }
+    const parsePdfBtn = document.getElementById('parse-resume-pdf');
+    if(parsePdfBtn){
+      parsePdfBtn.addEventListener('click', ()=>{
+        const file = document.getElementById('resume-pdf').files?.[0];
+        parsePdfToText(file);
+      });
+    }
+
+    
+    const resumeExpandBtn = document.getElementById('resume-expand-all');
+    if(resumeExpandBtn){
+      resumeExpandBtn.addEventListener('click', ()=>{
+        document.querySelectorAll('#resume-detail-area details.resume-detail').forEach(d=>d.open=true);
+      });
+    }
+
+    const runBtn = document.getElementById('run-resume-review');
+    if(runBtn){
+      runBtn.addEventListener('click', async ()=>{
+        const company = document.getElementById('resume-company').value.trim();
+        const role = document.getElementById('resume-role').value.trim();
+        const jd = document.getElementById('resume-jd').value.trim();
+        const cv = document.getElementById('resume-cv').value.trim();
+        const status = document.getElementById('resume-status');
+        if(!company || !role || !jd || !cv){ status.textContent='请先填完整公司、岗位、JD 和简历。'; return; }
+        runBtn.disabled = true; status.textContent='正在生成评分与建议...';
+        const local = localResumeReview(company, role, jd, cv);
+        renderResumeResult(local);
+        status.textContent='评分完成';
+        try {
+          const resp = await fetch(`/api/resume-review`, {
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ company, role, jd, cv })
+          });
+          if(resp.ok){
+            const data = await resp.json();
+            if(data && typeof data === "object") {
+              renderResumeResult(data);
+              status.textContent='评分完成';
+            }
+          }
+        } catch(err) {
+          // 保留站内评估结果，不额外报错
+        } finally { runBtn.disabled = false; }
+      });
+    }
+
+
+    const memoStorageKey = 'llm_course_memos_v1';
+    function loadMemos(){
+      try{return JSON.parse(localStorage.getItem(memoStorageKey)||'{}')||{};}catch(e){return {};}
+    }
+    function saveMemos(data){ localStorage.setItem(memoStorageKey, JSON.stringify(data)); }
+    function sectionTitleById(id){
+      const sec=document.getElementById(id);
+      const h2=sec?.querySelector('.section-head h2');
+      return h2 ? h2.textContent.trim() : id;
+    }
+    function formatTime(ts){
+      if(!ts) return '尚未保存';
+      try{return '上次保存：'+new Date(ts).toLocaleString('zh-CN');}catch(e){return '已保存';}
+    }
+    function renderMemoSummary(){
+      const wrap=document.getElementById('memo-summary-list');
+      const memos=loadMemos();
+      const entries=Object.entries(memos).filter(([,v])=>v && v.text && v.text.trim());
+      if(!entries.length){wrap.innerHTML='<div class="memo-empty">你还没有记录任何备忘录。</div>'; return;}
+      entries.sort((a,b)=>(b[1].updatedAt||0)-(a[1].updatedAt||0));
+      wrap.innerHTML=entries.map(([id,v])=>{
+        const title=sectionTitleById(id);
+        const preview=(v.text||'').trim().slice(0,180);
+        return `<div class="memo-summary-item"><button data-jump="${id}">${title}</button><div class="preview">${preview.replace(/</g,'&lt;')}</div></div>`;
+      }).join('');
+      wrap.querySelectorAll('button[data-jump]').forEach(btn=>btn.addEventListener('click',()=>{ setSection(btn.dataset.jump); const modal=document.getElementById('memo-modal'); if(modal) modal.classList.remove('open'); }));
+    }
+    function initMemos(){
+      const memos=loadMemos();
+      document.querySelectorAll('.memo-card').forEach(card=>{
+        const id=card.dataset.memoSection;
+        const ta=card.querySelector('.memo-textarea');
+        const meta=card.querySelector('.memo-meta');
+        const state=memos[id]||{};
+        ta.value=state.text||'';
+        meta.textContent=formatTime(state.updatedAt);
+        card.querySelector('.memo-save').addEventListener('click',()=>{
+          const all=loadMemos();
+          all[id]={text:ta.value, updatedAt:Date.now()};
+          saveMemos(all);
+          meta.textContent=formatTime(all[id].updatedAt);
+          renderMemoSummary();
+        });
+        card.querySelector('.memo-clear').addEventListener('click',()=>{
+          ta.value='';
+          const all=loadMemos();
+          delete all[id];
+          saveMemos(all);
+          meta.textContent='尚未保存';
+          renderMemoSummary();
+        });
+      });
+      const clearAll=document.getElementById('clear-all-memos');
+      if(clearAll){clearAll.addEventListener('click',()=>{
+        localStorage.removeItem(memoStorageKey);
+        document.querySelectorAll('.memo-card').forEach(card=>{card.querySelector('.memo-textarea').value=''; card.querySelector('.memo-meta').textContent='尚未保存';});
+        renderMemoSummary();
+      });}
+      renderMemoSummary();
+    }
+
+    function setupMemoUI(){
+      const modeSwitch = document.getElementById('globalMode');
+      const memoSummary = document.getElementById('memo-summary');
+      if(modeSwitch && memoSummary){
+        const memoBtn = document.createElement('button');
+        memoBtn.type='button';
+        memoBtn.textContent='备忘录';
+        memoBtn.id='open-memo-summary';
+        modeSwitch.appendChild(memoBtn);
+
+        const overlay = document.createElement('div');
+        overlay.className='memo-modal';
+        overlay.id='memo-modal';
+        const panel = document.createElement('div');
+        panel.className='memo-modal-panel';
+        const head = document.createElement('div');
+        head.className='memo-modal-head';
+        head.innerHTML='<h3>备忘录总览</h3><button class="memo-modal-close" type="button">关闭</button>';
+        panel.appendChild(head);
+        memoSummary.classList.add('floating','ready');
+        panel.appendChild(memoSummary);
+        overlay.appendChild(panel);
+        document.body.appendChild(overlay);
+        const close=()=>overlay.classList.remove('open');
+        memoBtn.addEventListener('click',()=>overlay.classList.add('open'));
+        head.querySelector('.memo-modal-close').addEventListener('click',close);
+        overlay.addEventListener('click',(e)=>{ if(e.target===overlay) close(); });
+      }
+
+      document.querySelectorAll('.section').forEach(section=>{
+        const tabs = section.querySelector('.tabs');
+        const memoCard = section.querySelector('.memo-card');
+        if(!tabs || !memoCard) return;
+        const idPart = section.id.split('-')[1];
+        const memoPaneId = `memo-${idPart}`;
+        memoCard.id = memoPaneId;
+        memoCard.classList.add('pane');
+        const btn = document.createElement('button');
+        btn.className = 'tab-btn memo-tab-btn';
+        btn.dataset.pane = memoPaneId;
+        btn.textContent = '备忘录';
+        tabs.appendChild(btn);
+      });
+      document.querySelectorAll('.section .tab-btn').forEach(btn=>{
+        if(btn.dataset.memoBound) return;
+        btn.dataset.memoBound='1';
+        btn.addEventListener('click',()=>{
+          const section = btn.closest('.section');
+          section.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+          section.querySelectorAll('.pane').forEach(x=>x.classList.remove('active'));
+          btn.classList.add('active');
+          const target = section.querySelector('#'+btn.dataset.pane);
+          if(target) target.classList.add('active');
+          const mode = btn.dataset.pane.startsWith('concept') ? 'concept' : btn.dataset.pane.startsWith('interview') ? 'interview' : null;
+          if(mode) globalModeButtons.forEach(b=>b.classList.toggle('active', b.dataset.mode===mode));
+          else globalModeButtons.forEach(b=>b.classList.remove('active'));
+        });
+      });
+    }
+
+    setupMemoUI();
+    initMemos();
+    const hash = window.location.hash.replace('#','');
+    if(hash && document.getElementById(hash)) setSection(hash);
+  </script>
+</body>
+</html>
